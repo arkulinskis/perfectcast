@@ -58,6 +58,16 @@ A fan-casting site for romantasy readers. Every new romantasy book is listed wit
 - **Demo data:** 8 fictional books with drawn covers, 18 fictional stars with drawn portraits, 6 demo fans, ~90 collages, swoons,
   comments, a suggested book and character and a report; remove or reload it.
 
+## Lifetime access ($34)
+
+One $34 payment unlocks the paid extras for good (branch `lifetime-34`, not deployed yet).
+
+- **Free:** Everything stays free: every book and character, your collages, swoons, comments, duels, the Leading star and Gallery grid layouts in all four tones, Save image and share links.
+- **Paid:** The **Polaroid wall** and **Film strip** collage layouts (`server_code/Casting.py` `save_casting` refuses them for a new or changed layout; `Pages/CastEdit` `layout_click` shows the offer). A collage already saved in one of them keeps it.
+- **Off until** the App Secret `stripe_secret_key` is set: until then the app looks and behaves exactly as before (no prices, no locks). Setup: `APP_MAKER/money/lifetime/STRIPE_SETUP.md`.
+- Buying: Profile -> "Lifetime access ($34)" (shown only once the gate is on). Admin -> Overview -> "Lifetime sales ($34)" lists purchases (capture, cancel, refund, give free).
+- Code: `server_code/Lifetime.py`, `client_code/lifetime.py`, `Dialogs/LifetimeOffer`, `Dialogs/LifetimeSales` (shared, from APP_MAKER/template-forms: don't edit here), `server_code/lifetime_config.py` (this app's free and paid lists), tables `lifetime_purchases` + `app_settings`.
+
 ## Setting it up in Anvil (once)
 
 1. In the Anvil editor: **Create app → Clone from GitHub**, and paste `https://github.com/arkulinskis/perfectcast`.

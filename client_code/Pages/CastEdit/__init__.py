@@ -4,7 +4,7 @@ from anvil import *
 from anvil.js import window
 
 from ._anvil_designer import CastEditTemplate
-from ... import pc, router, state
+from ... import lifetime, pc, router, state
 
 
 class CastEdit(CastEditTemplate):
@@ -26,6 +26,7 @@ class CastEdit(CastEditTemplate):
         c, b, dr = d["character"], d["book"], d.get("draft")
         self.title = "Cast " + c["name"]
         self.st: dict = {}
+        self.saved_layout = dr["layout"] if dr else None
         if dr:
             self.st = {"picks": [{"name": p["name"], "photo": p.get("photo"), "note": p.get("note") or ""} for p in dr["picks"]],
                        "layout": dr["layout"], "tone": dr["tone"], "caption": dr.get("caption") or ""}
@@ -100,7 +101,10 @@ class CastEdit(CastEditTemplate):
 
     # ---- events
     def layout_click(self, event):
-        self.st["layout"] = event.currentTarget.getAttribute("data-v")
+        v = event.currentTarget.getAttribute("data-v")
+        if v in ("polaroid", "strip") and v != self.saved_layout and not lifetime.gate("Polaroid wall and Film strip layouts"):
+            return
+        self.st["layout"] = v
         self._draw_style()
         self._draw_preview()
 

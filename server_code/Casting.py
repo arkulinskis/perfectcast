@@ -8,11 +8,12 @@ from anvil.tables import app_tables
 import anvil.tables as tables
 
 from . import common as C
-from . import Photos, Shelf
+from . import Lifetime, Photos, Shelf
 
 MAX_PICKS = 6
 LAYOUTS = ("hero", "grid", "polaroid", "strip")
 TONES = ("rose", "violet", "crimson", "midnight")
+PAID_LAYOUTS = ("polaroid", "strip")   # lifetime extras (free while the gate is off; a collage already in one keeps it)
 REASONS = {"rude": "Rude or hateful", "spam": "Spam or ads", "explicit": "Explicit picture",
            "privacy": "Private person or stolen photo", "other": "Something else"}
 
@@ -145,6 +146,8 @@ def save_casting(char_key, caption, layout, tone, picks):
         return C.fail("That's a lot of casting for one hour. Take a breather and come back soon.")
     now = C.now()
     c = app_tables.castings.get(user=me, character=ch)
+    if layout in PAID_LAYOUTS and (c is None or c["layout"] != layout) and not Lifetime.unlocked(me):
+        return C.fail(Lifetime.LOCKED_MESSAGE)
     created = c is None
     fields: dict = dict(caption=C.text(caption, 280, multiline=True), layout=layout if layout in LAYOUTS else "hero",
                   tone=tone if tone in TONES else "rose", updated=now)
