@@ -91,7 +91,8 @@ def put(row, **values):
     try:
         row.update(**values)
         return True
-    except Exception:
+    except Exception as e:  # missing column (type differs by runtime); print so a real write error is visible
+        print("optional write %s failed: %r" % (sorted(values), e))
         return False
 
 
@@ -99,7 +100,7 @@ def opt_table(name):
     """An app table that may not exist yet (new tables wait for the user's Schema Mismatch click), else None."""
     try:
         return getattr(app_tables, name)
-    except Exception:
+    except AttributeError:
         return None
 
 
