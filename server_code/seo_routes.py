@@ -57,7 +57,7 @@ SEO = {
    "Yes. Save it as a 1080x1350 image for socials or share its link."
   ]
  ],
- "site": "https://perfectcast.anvil.app",
+ "site": "https://perfectcast.arvifun.com",
  "updated": "2026-11-16",
  "icon": "icon-512.png",
  "colors": {

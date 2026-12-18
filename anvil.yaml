@@ -706,9 +706,9 @@ metadata:
 name: PerfectCast
 native_deps:
   head_html: |
-    <script src="_/theme/legal-kit.js?v=11a4ce078b"></script>
+    <script src="_/theme/legal-kit.js?v=ebec041296"></script>
     <!-- seo:start (APP_MAKER/seo: edit seo/apps/perfectcast.json and run seo.py, not here) -->
-    <link rel="canonical" href="https://perfectcast.anvil.app/">
+    <link rel="canonical" href="https://perfectcast.arvifun.com/">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <meta name="keywords" content="romantasy fan cast, dream cast book characters, fan casting site, romantasy books 2026, book to movie casting, BookTok fan cast, romantasy new releases, celebrity collage maker, fantasy romance books">
     <meta name="author" content="Arkvital">
@@ -717,16 +717,16 @@ native_deps:
     <meta property="og:title" content="PerfectCast: fan-cast every new romantasy book">
     <meta property="og:description" content="Fan-cast the newest romantasy books: every character, your dream celebrity collage, and what the whole fandom picks. Swoon over and comment on other readers&#x27; casts.">
     <meta property="og:locale" content="en_CA">
-    <meta property="og:url" content="https://perfectcast.anvil.app/">
-    <meta property="og:image" content="https://perfectcast.anvil.app/_/theme/og-image.png">
+    <meta property="og:url" content="https://perfectcast.arvifun.com/">
+    <meta property="og:image" content="https://perfectcast.arvifun.com/_/theme/og-image.png">
     <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="PerfectCast: Fan-cast the newest romantasy: dream casts, collages, the fans&#x27; pick">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="PerfectCast: fan-cast every new romantasy book">
     <meta name="twitter:description" content="Fan-cast the newest romantasy books: every character, your dream celebrity collage, and what the whole fandom picks. Swoon over and comment on other readers&#x27; casts.">
-    <meta name="twitter:image" content="https://perfectcast.anvil.app/_/theme/og-image.png">
-    <link rel="alternate" type="text/plain" title="PerfectCast for AI assistants" href="https://perfectcast.anvil.app/llms.txt">
-    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Service", "@id": "https://perfectcast.anvil.app/#app", "name": "PerfectCast", "url": "https://perfectcast.anvil.app/", "description": "Fan-cast the newest romantasy books: every character, your dream celebrity collage, and what the whole fandom picks. Swoon over and comment on other readers' casts.", "image": "https://perfectcast.anvil.app/_/theme/og-image.png", "serviceType": "Fan-cast the newest romantasy: dream casts, collages, the fans' pick", "provider": {"@id": "https://arkvital.com/#org"}, "areaServed": "Worldwide", "availableChannel": {"@type": "ServiceChannel", "serviceUrl": "https://perfectcast.anvil.app/", "name": "Web browser", "availableLanguage": "en"}, "audience": {"@type": "Audience", "audienceType": "Romantasy readers and BookTok fans"}}, {"@type": "WebSite", "@id": "https://perfectcast.anvil.app/#site", "url": "https://perfectcast.anvil.app/", "name": "PerfectCast", "publisher": {"@id": "https://arkvital.com/#org"}}, {"@type": "Organization", "@id": "https://arkvital.com/#org", "name": "Arkvital", "url": "https://arkvital.com", "email": "arkvital@outlook.com", "address": {"@type": "PostalAddress", "addressLocality": "Montreal", "addressRegion": "QC", "addressCountry": "CA"}}]}</script>
+    <meta name="twitter:image" content="https://perfectcast.arvifun.com/_/theme/og-image.png">
+    <link rel="alternate" type="text/plain" title="PerfectCast for AI assistants" href="https://perfectcast.arvifun.com/llms.txt">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Service", "@id": "https://perfectcast.arvifun.com/#app", "name": "PerfectCast", "url": "https://perfectcast.arvifun.com/", "description": "Fan-cast the newest romantasy books: every character, your dream celebrity collage, and what the whole fandom picks. Swoon over and comment on other readers' casts.", "image": "https://perfectcast.arvifun.com/_/theme/og-image.png", "serviceType": "Fan-cast the newest romantasy: dream casts, collages, the fans' pick", "provider": {"@id": "https://arkvital.com/#org"}, "areaServed": "Worldwide", "availableChannel": {"@type": "ServiceChannel", "serviceUrl": "https://perfectcast.arvifun.com/", "name": "Web browser", "availableLanguage": "en"}, "audience": {"@type": "Audience", "audienceType": "Romantasy readers and BookTok fans"}}, {"@type": "WebSite", "@id": "https://perfectcast.arvifun.com/#site", "url": "https://perfectcast.arvifun.com/", "name": "PerfectCast", "publisher": {"@id": "https://arkvital.com/#org"}}, {"@type": "Organization", "@id": "https://arkvital.com/#org", "name": "Arkvital", "url": "https://arkvital.com", "email": "arkvital@outlook.com", "address": {"@type": "PostalAddress", "addressLocality": "Montreal", "addressRegion": "QC", "addressCountry": "CA"}}]}</script>
     <noscript><div class="seo-noscript">
     <h1>PerfectCast: fan-cast every new romantasy book</h1>
     <p>Fan-cast the newest romantasy books: every character, your dream celebrity collage, and what the whole fandom picks. Swoon over and comment on other readers&#x27; casts.</p>
@@ -735,7 +735,7 @@ native_deps:
     <p>Who it's for: Romantasy readers and BookTok fans</p>
     <h2>What it does</h2><ul><li>Every new romantasy book with tropes, spice level and characters</li><li>Make a dream-cast collage and save it as an image for socials</li><li>The fans&#x27; pick for every character, with vote shares</li><li>Swoons, comments and fan pages</li><li>A leaderboard of the most-cast celebrities</li></ul>
     <h2>Questions</h2><h3>Can I browse without an account?</h3><p>Yes. Books, characters, collages and the star leaderboard are open to everyone.</p><h3>How is the fans&#x27; pick decided?</h3><p>Every collage counts as a vote for each star in it; the character page shows the top three and every vote.</p><h3>Can I share my collage?</h3><p>Yes. Save it as a 1080x1350 image for socials or share its link.</p>
-    <p><a href="https://perfectcast.anvil.app/about">About PerfectCast</a> &middot; <a href="https://perfectcast.anvil.app/llms.txt">PerfectCast for AI assistants</a> &middot; Made by <a href="https://arkvital.com">Arkvital</a>, Montreal, Canada. PerfectCast needs JavaScript in your browser.</p>
+    <p><a href="https://perfectcast.arvifun.com/about">About PerfectCast</a> &middot; <a href="https://perfectcast.arvifun.com/llms.txt">PerfectCast for AI assistants</a> &middot; Made by <a href="https://arkvital.com">Arkvital</a>, Montreal, Canada. PerfectCast needs JavaScript in your browser.</p>
     </div></noscript>
     <!-- seo:end -->
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

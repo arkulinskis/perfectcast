@@ -6,7 +6,7 @@
 around them with an offset instead of whole files.
 
 **What it is:** Fan-cast the newest romantasy books: every character, your dream celebrity collage, and what the whole fandom picks. Swoon over and comment on other readers' casts.
-**Live:** https://perfectcast.anvil.app · **Repo:** github.com/arkulinskis/perfectcast · **Layout:** native Anvil Forms · **Deploy:** master
+**Live:** https://perfectcast.arvifun.com · **Repo:** github.com/arkulinskis/perfectcast · **Layout:** native Anvil Forms · **Deploy:** master
 **Guide** (workflow, design rules, product knowledge): `.claude/skills/perfectcast/SKILL.md`
 
 ## How to change it
