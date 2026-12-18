@@ -699,10 +699,9 @@ db_schema:
     server: full
     title: Users
 metadata:
-  description: 'Fan-cast the newest romantasy books: every character, your dream celebrity collage, and what the whole fandom
-    picks. Swoon over and comment on other readers'' casts.'
-  logo_img: asset:icon-512.png
-  title: 'PerfectCast: fan-cast every new romantasy book'
+  description: "Fan-cast the newest romantasy books: every character, your dream celebrity collage, and what the whole fandom picks. Swoon over and comment on other readers' casts."
+  logo_img: "asset:icon-512.png"
+  title: "PerfectCast: fan-cast every new romantasy book"
 name: PerfectCast
 native_deps:
   head_html: |
