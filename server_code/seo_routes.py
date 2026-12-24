@@ -58,7 +58,97 @@ SEO = {
   ]
  ],
  "site": "https://perfectcast.arvifun.com",
- "updated": "2026-12-18",
+ "guides": [
+  {
+   "path": "/romantasy-tropes",
+   "title": "Romantasy tropes explained, from fated mates to slow burn",
+   "description": "What readers mean by enemies to lovers, fated mates, slow burn and other romantasy tropes, plus how spice levels work and how to fan-cast a book.",
+   "intro": [
+    "Romantasy is fantasy where the love story carries as much weight as the magic. Readers often pick their next book by trope, so it helps to know the vocabulary."
+   ],
+   "sections": [
+    {
+     "h2": "The tropes you will meet most",
+     "paras": [],
+     "table": {
+      "head": [
+       "Trope",
+       "What it means"
+      ],
+      "rows": [
+       [
+        "Enemies to lovers",
+        "They start on opposite sides, and the tension is the point"
+       ],
+       [
+        "Slow burn",
+        "The romance takes its time; the first kiss may come very late"
+       ],
+       [
+        "Fated mates",
+        "Magic or destiny ties two people together, whether they like it or not"
+       ],
+       [
+        "Forced proximity",
+        "One quest, one carriage, one bed"
+       ],
+       [
+        "Fake dating",
+        "A pretend engagement that stops being pretend"
+       ],
+       [
+        "Morally grey hero",
+        "He does bad things for reasons you almost accept"
+       ],
+       [
+        "Found family",
+        "The friends collected on the way matter as much as the romance"
+       ],
+       [
+        "Trials or a deadly academy",
+        "Lovers, rivals and a real chance of dying in class"
+       ]
+      ]
+     }
+    },
+    {
+     "h2": "What a spice level tells you",
+     "paras": [
+      "Spice is how explicit the love scenes are, from closed-door to very detailed. There is no official scale, so two readers may rate the same book differently. Use it as a hint, and check content notes if a subject matters to you."
+     ]
+    },
+    {
+     "h2": "How to fan-cast a book well",
+     "paras": [
+      "Start from the text: age, build, colouring and above all manner. A good fan-cast catches how a character enters a room.",
+      "Look for someone who has played a similar mood, not a similar costume. Cast the pair together, because chemistry is what readers argue about."
+     ]
+    },
+    {
+     "h2": "Make your cast",
+     "paras": [
+      "On PerfectCast every new romantasy book has its tropes, spice level and characters. Pick a star for each character, make a collage and save it as an image. Every collage counts as a vote, so each character's page shows the fans' pick. Collages are fan art: nobody pictured is connected to the books or the site."
+     ]
+    }
+   ],
+   "faq": [
+    [
+     "What is the difference between romantasy and fantasy romance?",
+     "Most readers use the words for the same thing: a story where both the fantasy plot and the romance are essential."
+    ],
+    [
+     "Which trope should I start with?",
+     "Think of a film romance you love. If they bickered, try enemies to lovers. If they took forever, try slow burn."
+    ]
+   ]
+  }
+ ],
+ "hub": [
+  "ArviFun",
+  "https://arvifun.com/",
+  "Games, creative studios and apps for doing things together with friends and family."
+ ],
+ "updated": "2026-12-23",
  "icon": "icon-512.png",
  "colors": {
   "bg": "#7a1652",
@@ -143,6 +233,8 @@ def llms_txt(o):
     pages = [[g["title"], g["path"]] for g in guides()] + list(s.get("pages") or [])
     if pages:  # more pages worth reading: [title, path]
         out += ["## Pages", ""] + ["- [%s](%s%s)" % (n, o, p) for n, p in pages] + [""]
+    for sec in s.get("hub_sections") or []:
+        out += ["## %s" % sec["name"], ""] + ["- [%s](%s): %s" % (n, u, d) for n, u, d in sec["apps"]] + [""]
     if s.get("same_as"):
         out += ["## %s elsewhere" % s["name"], ""] + ["- %s" % u for u in s["same_as"]] + [""]
     if s.get("keywords"):
@@ -314,9 +406,22 @@ Questions: <a href="mailto:arkvital@outlook.com">arkvital@outlook.com</a>. A sho
        "desc": e(s["description"]), "kw": e(", ".join(s.get("keywords", []))), "o": e(o), "icon": e(s.get("icon", "og-image.png")),
        "ld": _ld(o), "style": _style(), "title": e(s["title"]), "paras": paras, "who": who,
        "dis": ("<p>%s</p>" % e(s["disambiguation"])) if s.get("disambiguation") else "",
-       "guide_block": _guide_list(o) + "\n" if guides() else "",
+       "guide_block": (_guide_list(o) + "\n" if guides() else "") + _apps_list() + _hub_link(),
        "feat_block": ("<h2>What you can do</h2><ul>%s</ul>" % feats) if feats else "",
        "faq_block": ("<h2>Questions</h2>%s" % faq) if faq else ""}
+
+
+def _apps_list():
+    """Hub sites only (from portfolio.json): plain links to every app of the hub, so crawlers find them without JavaScript."""
+    e = html.escape
+    return "".join("<h2>%s</h2><ul>%s</ul>\n" % (e(sec["name"]), "".join(
+        '<li><a href="%s">%s</a>: %s</li>' % (e(u), e(n), e(d)) for n, u, d in sec["apps"])) for sec in SEO.get("hub_sections") or [])
+
+
+def _hub_link():
+    """Apps that belong to a hub (portfolio.json): one plain link back to it."""
+    h, e = SEO.get("hub"), html.escape
+    return '<p>%s is part of <a href="%s">%s</a>: %s</p>\n' % (e(SEO["name"]), e(h[1]), e(h[0]), e(h[2])) if h else ""
 
 
 def _guide_list(o, skip=None):
