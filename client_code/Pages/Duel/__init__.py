@@ -18,12 +18,13 @@ class Duel(DuelTemplate):
         super().__init__(**properties)
         self.title = "Swoon-off"
         self.key = args[0] if args else ""
-        self.d, self.picked, self.busy = {}, None, False
+        self.d: dict = {}
+        self.picked, self.busy = None, False
         self._load()
 
     # ------------------------------------------------------------------------------------------- loading
     def _load(self):
-        n = self.dom_nodes
+        n = pc.loose(self.dom_nodes)
         self.busy, self.picked = True, None
         n["status"].textContent = "Finding two collages..."
         pc.show(n["status"], True)
@@ -31,7 +32,7 @@ class Duel(DuelTemplate):
         pc.show(n["empty"], False)
         n["arena"].classList.add("busy")
         try:
-            d = anvil.server.call("get_duel", self.key or None, _SEEN[-300:])
+            d: dict = anvil.server.call("get_duel", self.key or None, _SEEN[-300:])
         except anvil.server.AppOfflineError:
             d = {"ok": False, "error": "You seem to be offline. Check your connection and try again."}
         self.busy = False
@@ -74,7 +75,7 @@ class Duel(DuelTemplate):
             state.set_control_attr(btn, "aria-label", "Pick the collage by %s" % (user.get("name") or "this fan"))
 
     def _draw_for(self, ch):
-        n = self.dom_nodes
+        n = pc.loose(self.dom_nodes)
         pc.show(n["for_line"], bool(ch))
         if not ch:
             return
@@ -90,7 +91,7 @@ class Duel(DuelTemplate):
             pc.link(n["pin_link"], router.href("duel", ch["key"]))
 
     def _draw_count(self):
-        n = self.dom_nodes
+        n = pc.loose(self.dom_nodes)
         if state.me():
             judged = self.d.get("judged") or 0
             n["count"].textContent = ("You've judged %s." % state.plural(judged, "swoon-off")) if judged else ""
@@ -98,7 +99,7 @@ class Duel(DuelTemplate):
             n["count"].textContent = ("%s this visit (not counted)" % state.plural(_GUEST["picks"], "pick")) if _GUEST["picks"] else ""
 
     def _empty(self, title, text, retry=False, link=None):
-        n = self.dom_nodes
+        n = pc.loose(self.dom_nodes)
         pc.show(n["status"], False)
         pc.show(n["arena"], False)
         pc.show(n["after"], False)
@@ -146,7 +147,7 @@ class Duel(DuelTemplate):
         self._show_result(idx, scores)
 
     def _show_result(self, idx, scores):
-        n, pair = self.dom_nodes, self.d["pair"]
+        n, pair = pc.loose(self.dom_nodes), self.d["pair"]
         for i, side in enumerate(("a", "b")):
             c = pair[i]
             st = scores.get(c["key"]) or {}

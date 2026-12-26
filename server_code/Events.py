@@ -149,7 +149,7 @@ def create_event(book_key, data):
         return C.fail("The vote has to stay open for at least an hour.")
     if closes > now + dt.timedelta(days=MAX_DAYS):
         return C.fail("The vote can stay open for up to %d days." % MAX_DAYS)
-    ballot = []
+    ballot: list = []
     for raw in data.get("ballot") if isinstance(data.get("ballot"), list) else []:
         ch = C.row_by_key(app_tables.characters, raw.get("character")) if isinstance(raw, dict) else None
         if ch is None or ch["book"] != b or (ch["status"] or "live") != "live":

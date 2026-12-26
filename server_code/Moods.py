@@ -138,7 +138,7 @@ def author_card(ch, me):
 
 
 def delete_row(m):
-    for name in ("cast_versions", "reports"):
+    for name in ("cast_versions", "reports", "held_texts"):
         t = C.opt_table(name)
         if t is not None:
             for r in t.search(mood=m):
@@ -306,7 +306,7 @@ def get_history(char_key, what="stars"):
     if votes < MIN_VOTES or days < MIN_DAYS:
         return C.ok(ready=False, what=what, votes=votes, need=MIN_VOTES, since=C.iso(first), young=votes >= MIN_VOTES)
     steps = min(12, max(3, int(days) + 1))
-    points = []
+    points: list = []
     for i in range(steps):
         at = first + (now - first) * i / (steps - 1)
         live = [s for s in spans if s[0] <= at and (s[1] is None or s[1] > at)]

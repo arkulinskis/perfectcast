@@ -27,12 +27,12 @@ def _texts():
     t = C.opt_table("held_texts")
     out = []
     for h in t.search(tables.order_by("created"), status="open") if t is not None else []:
-        c = h["casting"]
-        what = {"comment": "A comment", "caption": "A caption", "note": "A note about a star"}.get(h["kind"], "Words")
+        c, m = h["casting"], C.col(h, "mood")
+        what = {"mood": "Words about a character", "comment": "A comment", "caption": "A caption", "note": "A note about a star"}.get(h["kind"], "Words")
         shield = " (spoils chapter %d)" % int(h["chapter"]) if h["chapter"] else " (marked as a spoiler)" if h["spoiler"] else ""
         out.append({"type": "text", "id": h["key"], "title": what + " the kindness check stopped" + shield, "text": h["body"],
                     "why": "Stopped at \"%s\"" % h["reason"] if h["reason"] else "", "by": _name(h["user"]), "created": C.iso(h["created"]),
-                    "link": "#cast/" + c["key"] if c is not None else "", "actions": [["yes", "It's kind, post it", "primary"], ["no", "Leave it out", ""]]})
+                    "link": "#cast/" + c["key"] if c is not None else "#look/" + m["key"] if m is not None else "", "actions": [["yes", "It's kind, post it", "primary"], ["no", "Leave it out", ""]]})
     return out
 
 
@@ -105,8 +105,10 @@ def mod_decide(kind, item_id, action):
         if h is None or h["status"] != "open":
             return done
         h.update(status="posted" if action == "yes" else "declined", decided=C.now())
-        c = h["casting"]
-        if action == "yes" and c is not None:
+        c, m = h["casting"], C.col(h, "mood")
+        if action == "yes" and m is not None:
+            m["words"] = h["body"][:400]
+        elif action == "yes" and c is not None:
             if h["kind"] == "comment":
                 if Casting.add_comment_row(c, h["user"], h["body"], bool(h["spoiler"]), int(h["chapter"]) if h["chapter"] else None) is None:
                     return C.fail(C.SETTING_UP)

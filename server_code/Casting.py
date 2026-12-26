@@ -8,7 +8,7 @@ from anvil.tables import app_tables
 import anvil.tables as tables
 
 from . import common as C
-from . import Kindness, Moods, Photos, Reading, Shelf
+from . import Events, Kindness, Moods, Photos, Reading, Shelf
 
 MAX_PICKS = 6
 LAYOUTS = ("hero", "grid", "polaroid", "strip")
@@ -93,7 +93,7 @@ def reveal_comment(comment_id):
     me = C.me()
     x = C.row_by_id(app_tables.comments, comment_id)
     c = x["casting"] if x is not None else None
-    if x is None or x["hidden"] or not Shelf.visible(c) or not Shelf.can_see_book(c["book"], me):
+    if x is None or x["hidden"] or c is None or not Shelf.visible(c) or not Shelf.can_see_book(c["book"], me):
         return C.fail("That comment is gone.")
     if comment_dict(x, me, None, Reading.reached(me, c["book"]))["shield"] == "chapter":
         return C.fail("That comment needs chapter %d. Tell us how far you've read to see it." % int(C.col(x, "chapter", 0)))
@@ -141,7 +141,7 @@ def my_castings():
             "stats": {"casts": len(mine), "hearts": int(sum(int(c["hearts"] or 0) for c in mine)),
                       "comments": int(sum(Shelf.comment_count(c) for c in mine)),
                       "books": len({c["book"].get_id() for c in mine if c["book"] is not None})},
-            "moods": Moods.of_user(me, me), "reading": Reading.shelf(me),
+            "moods": Moods.of_user(me, me), "reading": Reading.shelf(me), "events": Events.of_host(me),
             "quota": Photos.quota(me), "me": {"id": me.get_id(), "bio": me["bio"] or ""}}
 
 
@@ -290,6 +290,7 @@ def ask_moderator(where, key, body, spoiler=False, chapter=None):
     held = C.opt_table("held_texts")
     if held is None:
         return C.fail(C.SETTING_UP)
+    c = m = None
     body = C.text(body, 500, multiline=True)
     if len(body) < 2:
         return C.fail("There's nothing to read yet.")
@@ -302,13 +303,23 @@ def ask_moderator(where, key, body, spoiler=False, chapter=None):
         c = _mine(me, ch) if ch is not None else None
         if c is None:
             return C.fail("Publish the collage first (without these words), then ask.")
+    elif where == "mood":
+        ch = _character(key)
+        rows = C.opt_table("moods").search(user=me, character=ch) if ch is not None and C.opt_table("moods") is not None else []
+        m = rows[0] if len(rows) else None
+        if m is None:
+            return C.fail("Publish the cast first (without these words), then ask.")
     else:
         return C.fail("Nothing to send.")
     if len(held.search(user=me, status="open")) >= 5:
         return C.fail("Five of your texts are already waiting. A moderator will get to them.")
-    hit = Kindness.check(body, [p["star_name"] for p in Shelf.picks_of(c)], [x["name"] for x in Shelf.live_characters(c["book"])],
+    about = c if c is not None else m
+    if about is None:
+        return C.fail("Nothing to send.")
+    stars = [p["star_name"] for p in Shelf.picks_of(c)] if c is not None else [p["star_name"] for p in app_tables.picks.search(character=about["character"])]
+    hit = Kindness.check(body, stars, [x["name"] for x in Shelf.live_characters(about["book"])], real=c is not None,
                          extra=C.get_setting("kind_words") or [])
-    held.add_row(key=C.token(12), kind="comment" if where == "comment" else "caption" if where == "caption" else "note", user=me, casting=c,
+    held.add_row(key=C.token(12), kind=str(where).split(":")[0], user=me, casting=c, mood=m,
                  pick=str(where)[5:65] if str(where).startswith("note:") else "", body=body, reason=(hit or {}).get("words") or "", spoiler=bool(spoiler),
                  chapter=C.whole(chapter, 1, Reading.LAST), status="open", created=C.now())
     return C.ok(message="Sent. A moderator will read it, and it appears if they agree.")

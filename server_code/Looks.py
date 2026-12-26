@@ -66,11 +66,11 @@ def label(part, key):
 def clean(raw):
     """A look from the browser -> only known keys and values. Missing scene parts get the default."""
     raw = raw if isinstance(raw, dict) else {}
-    out = {p: raw.get(p) if raw.get(p) in _keys(SCENE, p) else DEFAULT[p] for p in SCENE}
-    voice = raw.get("voice") if isinstance(raw.get("voice"), dict) else {}
+    out: dict = {p: raw.get(p) if raw.get(p) in _keys(SCENE, p) else DEFAULT[p] for p in SCENE}
+    voice: dict = raw.get("voice") or {} if isinstance(raw.get("voice"), dict) else {}
     out["voice"] = {p: voice.get(p) for p in VOICE if voice.get(p) in _keys(VOICE, p)}
     for p in BOARD:
-        values = raw.get(p) if isinstance(raw.get(p), list) else []
+        values: list = raw.get(p) or [] if isinstance(raw.get(p), list) else []
         out[p] = [k for k in _keys(BOARD, p) if k in values][:3]
     face = raw.get("face")
     out["face"] = None

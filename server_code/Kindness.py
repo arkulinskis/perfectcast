@@ -52,7 +52,7 @@ RULES = [
     ("private", r"\b(?:cheated|cheats) on (?:his|her|their)\b|\b(?:his|her|their) (?:ex|ex wife|ex husband|ex girlfriend|ex boyfriend|divorce|affair|girlfriend|boyfriend|wife|husband|love life|sex life)\b"),
     ("private", r"\b(?:homewrecker|gold digger|slept (?:his|her|their) way|(?:is|s) (?:secretly |totally |obviously )?(?:gay|lesbian|bisexual|closeted)(?= *(?:$|[.,!?])))\b"),
 ]
-RULES = [(topic, re.compile(rx)) for topic, rx in RULES]
+COMPILED: list = [(topic, re.compile(rx)) for topic, rx in RULES]
 _PERSON = re.compile(r"\b(?:he|she|him|her|his|hers|himself|herself|they|them|their|actor|actress|star|celebrity|this guy|that guy|this girl|"
                      r"that girl|this man|that man|this woman|that woman|dude|the casting|this casting|in real life|irl)\b")
 # "The book is too old", "that chapter is so short": the thing being judged is not a person.
@@ -102,7 +102,7 @@ def check(text, stars=(), characters=(), real=True, extra=()):
             last = "character"
         elif about_star:
             last = "star"
-        for topic, rx in RULES:
+        for topic, rx in COMPILED:
             for m in rx.finditer(sentence):
                 before = sentence[:m.start()]
                 if _THING.search(before) and not about_star:
