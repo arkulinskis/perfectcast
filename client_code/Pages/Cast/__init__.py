@@ -1,3 +1,4 @@
+import anvil.js
 import anvil.server
 from anvil import *
 
@@ -12,6 +13,18 @@ class Cast(CastTemplate):
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
         self.key = args[0] if args else ""
+        self.comments_panel.add_event_handler("x-delete", self._delete_comment)
+        self.comments_panel.add_event_handler("x-report", self._report_comment)
+        self.place.add_event_handler("x-moved", self._moved)
+        state.set_control_attr(self.comment_box, "maxlength", 500)
+        state.set_control_attr(self.comment_box, "aria-label", "Your comment")
+        self.dom_nodes["chapter"].addEventListener("input", anvil.js.report_exceptions(self._note))
+        self._load()
+
+    def _moved(self, **event_args):
+        self._load()
+
+    def _load(self):
         d = anvil.server.call("get_cast", self.key)
         n = self.dom_nodes
         if not d.get("ok"):
@@ -48,12 +61,15 @@ class Cast(CastTemplate):
             p["_lead"] = i == 0 and len(c["picks"]) > 1
             picks.append(p)
         self.stars_panel.items = picks
-        self.comments_panel.add_event_handler("x-delete", self._delete_comment)
-        self.comments_panel.add_event_handler("x-report", self._report_comment)
         self.add_part.visible = bool(state.me())
         pc.show(n["join"], not state.me())
-        state.set_control_attr(self.comment_box, "maxlength", 500)
-        state.set_control_attr(self.comment_box, "aria-label", "Your comment")
+        self.place.fill(c["book"]["key"], d["reading"])
+        pc.show(n["shield"], bool(c.get("shield")))
+        n["shield"].textContent = "The words were written after chapter %d. Tell us below how far you've read to see them." % c["chapter"] if c.get("shield") else ""
+        if any(x["shield"] == "chapter" for x in d["comments"]) or c.get("shield"):
+            n["place_box"].open = True
+        pc.show(n["older"], bool(d.get("versions")))
+        self.older_panel.items = d.get("versions") or []
         self._draw_comments()
         pc.show(n["more"], bool(d.get("more")))
         n["more_title"].textContent = "More %s collages" % ch["name"]
@@ -119,13 +135,37 @@ class Cast(CastTemplate):
         if not body:
             state.toast("Write a comment first.", "error")
             return
+        spoiler = bool(self.spoiler_box.checked)
+        chapter = (self.dom_nodes["chapter"].value or None) if spoiler else None
         self.post_button.enabled = False
         try:
-            r = state.call("add_comment", self.key, body, bool(self.spoiler_box.checked))
+            r = pc.ask("add_comment", self.key, body, spoiler, chapter)
         finally:
             self.post_button.enabled = True
-        if r:
+        if r and r.get("kind"):
+            if not pc.stopped(r, body):
+                state.focus(self.comment_box)
+                return
+            r = state.call("ask_moderator", "comment", self.key, body, spoiler, chapter)
+            if r:
+                state.toast(r["message"], "ok")
+        elif r:
             self.d["comments"].append(r["comment"])
+        if r:
             self.comment_box.text = ""
             self.spoiler_box.checked = False
+            self.dom_nodes["chapter"].value = ""
+            self._shield()
             self._draw_comments()
+
+    @handle("spoiler_box", "change")
+    def spoiler_box_change(self, **event_args):
+        self._shield()
+
+    def _shield(self):
+        pc.show(self.dom_nodes["chapter_label"], bool(self.spoiler_box.checked))
+        self._note(None)
+
+    def _note(self, event):
+        k = self.dom_nodes["chapter"].value
+        self.dom_nodes["chapter_note"].textContent = "Only people who have read that far get to see it." if k else "Don't know? Leave it empty: readers tap through a warning."

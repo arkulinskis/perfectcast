@@ -1,0 +1,11 @@
+<div class="ui dlg-host">
+  <h2 class="dlg-h">Could you put that another way?</h2>
+  <p anvil:dom-node="message"></p>
+  <blockquote class="pcx-stopped" anvil:dom-node="text"></blockquote>
+  <p class="muted small" anvil:dom-node="tip"></p>
+  <p class="muted small" anvil:dom-node="ask_note">Did we get it wrong? A moderator can read it. Until they answer, nobody else sees these words.</p>
+  <div class="ui-row end">
+    <anvil-component type="Button" name="ask_button" prop:text="Ask a moderator" prop:role='["btn", "btn-ghost", "ic-shield"]'></anvil-component>
+    <anvil-component type="Button" name="edit_button" prop:text="Change my words" prop:role='["btn", "btn-primary", "ic-edit"]'></anvil-component>
+  </div>
+</div>

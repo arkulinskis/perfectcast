@@ -6,6 +6,16 @@
   <label class="ui-field pc-crop-name" anvil:name="name_field"><span>Who is this?</span>
     <anvil-component type="TextBox" name="name_box" prop:placeholder="The star's name"></anvil-component>
   </label>
+  <fieldset class="pcx-rights" anvil:dom-node="rights">
+    <legend>Whose picture is it?</legend>
+    <label class="ui-check"><input type="radio" name="pcx-rights" value="own" anvil:dom-node="r_own"><span>I made it myself: my photo, drawing or painting</span></label>
+    <label class="ui-check"><input type="radio" name="pcx-rights" value="licensed" anvil:dom-node="r_licensed"><span>Somebody else's, and I have a licence to use it</span></label>
+    <label class="ui-check" anvil:dom-node="r_skip_row"><input type="radio" name="pcx-rights" value="" anvil:dom-node="r_skip"><span>I'd rather not say</span></label>
+    <div class="pcx-rights-more" anvil:dom-node="more" hidden>
+      <label class="ui-field"><span>Where is it from?</span><anvil-component type="TextBox" name="source_box" prop:placeholder="The page's address, or the maker's name"></anvil-component></label>
+      <label class="ui-field"><span>Which licence?</span><anvil-component type="TextBox" name="licence_box" prop:placeholder="For example CC BY 4.0, or: bought from the maker"></anvil-component></label>
+    </div>
+  </fieldset>
   <anvil-component type="Label" name="message" prop:role='["msg-error"]' prop:visible="false"></anvil-component>
   <div class="ui-row end">
     <anvil-component type="Button" name="cancel_button" prop:text="Cancel" prop:role='["btn", "btn-ghost"]'></anvil-component>

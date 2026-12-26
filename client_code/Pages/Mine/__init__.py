@@ -6,7 +6,7 @@ from ... import pc, router, state
 
 
 class Mine(MineTemplate):
-    """#mine: the member's own corner. Their numbers, characters still waiting in books they've started, their
+    """#mine: the member's own corner. Their numbers, their private reading shelf, their cast votes and moods, characters still waiting in books they've started, their
     collages (hidden ones too), the collages they swooned over, their public page and bio."""
 
     def __init__(self, args=(), **properties):
@@ -23,6 +23,13 @@ class Mine(MineTemplate):
         state.set_control_attr(self.bio_box, "maxlength", 160)
         state.set_control_attr(self.bio_box, "aria-label", "Your bio")
         pc.link(n["fan_link"], router.href("fan", d["me"]["id"]))
+        pc.show(n["unnamed"], not (state.me() or {}).get("named", True))
+        self.shelf_panel.items = d["reading"]
+        pc.show(n["no_shelf"], not d["reading"])
+        self.events_panel.items = d["events"]
+        pc.show(n["no_events"], not d["events"])
+        self.moods_panel.items = [dict(m, _for=True) for m in d["moods"]]
+        pc.show(n["no_moods"], not d["moods"])
         pc.show(n["waiting"], bool(d.get("waiting")))
         self.wait_panel.items = d.get("waiting") or []
         self.casts_panel.items = d.get("castings") or []

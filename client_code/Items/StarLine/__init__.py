@@ -21,3 +21,4 @@ class StarLine(StarLineTemplate):
         pc.show(n["lead"], bool(p.get("_lead")))
         n["note"].textContent = ("“%s”" % p["note"]) if p.get("note") else ""
         pc.show(n["note"], bool(p.get("note")))
+        n["credit"].textContent = p.get("credit") or ""  # where the picture is from, as its uploader stated it

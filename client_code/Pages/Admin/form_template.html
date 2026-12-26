@@ -7,6 +7,9 @@
         <a href="#admin/books" anvil:name="tab_books"><i class="ic ic-book"></i>Books</a>
         <a href="#admin/queue" anvil:name="tab_queue"><i class="ic ic-check"></i>Review</a>
         <a href="#admin/reports" anvil:name="tab_reports"><i class="ic ic-flag"></i>Reports</a>
+        <a href="#admin/moderate" anvil:name="tab_moderate"><i class="ic ic-shield"></i>Moderate</a>
+        <a href="#admin/authors" anvil:name="tab_authors"><i class="ic ic-edit"></i>Authors</a>
+        <a href="#admin/shops" anvil:name="tab_shops"><i class="ic ic-link"></i>Shops</a>
         <a href="#admin/feedback" anvil:name="tab_feedback"><i class="ic ic-inbox"></i>Feedback</a>
         <a href="#admin/users" anvil:name="tab_users"><i class="ic ic-users"></i>Users</a>
         <a href="#admin/demo" anvil:name="tab_demo"><i class="ic ic-database"></i>Demo data</a>
@@ -20,6 +23,8 @@
           <div class="ui-card ui-stat ad-stat"><b anvil:dom-node="s_photos"></b><span anvil:dom-node="s_photos_l"></span></div>
           <a class="ui-card ui-stat ad-stat" href="#admin/queue"><b anvil:dom-node="s_queue"></b><span>waiting for review</span></a>
           <a class="ui-card ui-stat ad-stat" href="#admin/reports"><b anvil:dom-node="s_reports"></b><span>open reports</span></a>
+          <a class="ui-card ui-stat ad-stat" href="#admin/moderate"><b anvil:dom-node="s_moderate"></b><span>to moderate</span></a>
+          <div class="ui-card ui-stat ad-stat"><b anvil:dom-node="s_moods"></b><span>moods</span></div>
           <a class="ui-card ui-stat ad-stat" href="#admin/feedback"><b anvil:dom-node="s_feedback"></b><span>new feedback</span></a>
           <a class="ui-card ui-stat ad-stat" href="#admin/users"><b anvil:dom-node="s_admins"></b><span anvil:dom-node="s_admins_l"></span></a>
         </div>
@@ -50,6 +55,49 @@
         </div>
         <div class="ad-fb ad-rep"><anvil-component type="RepeatingPanel" name="reports_panel" prop:item_template="PerfectCast.Items.ReportRow" prop:role='["contents"]'></anvil-component></div>
         <div class="ui-empty" anvil:dom-node="no_reports" hidden><i class="ic ic-flag"></i><h3>No reports</h3><p>Reports from members show up here.</p></div>
+      </div>
+
+      <div anvil:name="moderate_part">
+        <p class="muted">Takedown requests, reports, words the kindness check stopped, and new recordings. One tap decides; everything is logged below.</p>
+        <anvil-component type="RepeatingPanel" name="mod_panel" prop:item_template="PerfectCast.Items.ModItem" prop:role='["contents"]'></anvil-component>
+        <p class="muted" anvil:dom-node="mod_none" hidden>Nothing to decide. Lovely.</p>
+        <div class="pcx-two">
+          <section>
+            <h2>New photo uploads</h2>
+            <label class="ui-check"><input type="radio" name="pcx-mode" value="today" anvil:dom-node="mode_today"><span>As today: members may say where a picture is from, but needn't</span></label>
+            <label class="ui-check"><input type="radio" name="pcx-mode" value="safe" anvil:dom-node="mode_safe"><span>Rights-safe only: their own picture, or a licensed one with its source</span></label>
+            <p class="small muted">This changes new uploads only. Pictures and collages that exist stay as they are.</p>
+          </section>
+          <section>
+            <h2>Words we never post</h2>
+            <anvil-component type="TextArea" name="words_box" prop:placeholder="One per line, on top of the built-in rules" prop:height="110"></anvil-component>
+            <anvil-component type="Button" name="words_button" prop:text="Save the words" prop:role='["btn", "btn-sm"]'></anvil-component>
+          </section>
+        </div>
+        <h2 class="pcx-h">What was decided</h2>
+        <ul class="pcx-log" anvil:dom-node="log"></ul>
+      </div>
+
+      <div anvil:name="authors_part">
+        <p class="muted">Make a private link for an author. They accept it, you check who they are, then you give the mark by hand.</p>
+        <div class="ui-row pcx-invite">
+          <anvil-component type="DropDown" name="inv_book_box"></anvil-component>
+          <anvil-component type="TextBox" name="inv_name_box" prop:placeholder="The author's name, as on the cover"></anvil-component>
+          <anvil-component type="Button" name="inv_button" prop:text="Make the link" prop:role='["btn", "btn-primary", "ic-link"]'></anvil-component>
+        </div>
+        <anvil-component type="RepeatingPanel" name="authors_panel" prop:item_template="PerfectCast.Items.AuthorRow" prop:role='["contents"]'></anvil-component>
+        <p class="muted" anvil:dom-node="authors_none" hidden>No invitations yet.</p>
+      </div>
+
+      <div anvil:name="shops_part">
+        <p class="muted">Links to buy a book, by country. Put {q} where the title and author go. Nothing shows until you switch the shelf on. A link you earn from always carries "Ad, paid link" beside it.</p>
+        <anvil-component type="CheckBox" name="shops_on" prop:text="Show the shop links on book pages"></anvil-component>
+        <anvil-component type="RepeatingPanel" name="shops_panel" prop:item_template="PerfectCast.Items.ShopRow" prop:role='["contents"]'></anvil-component>
+        <div class="ui-row pcx-h">
+          <anvil-component type="Button" name="shop_add_button" prop:text="Add a shop" prop:role='["btn", "ic-plus"]'></anvil-component>
+          <anvil-component type="Button" name="shop_save_button" prop:text="Save" prop:role='["btn", "btn-primary", "ic-check"]'></anvil-component>
+        </div>
+        <p class="small muted">Official guidance on naming paid links: <a href="https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking" target="_blank" rel="noopener">the US Federal Trade Commission's questions and answers</a>. Other countries have their own rules, and shops have theirs.</p>
       </div>
 
       <div anvil:name="feedback_part">

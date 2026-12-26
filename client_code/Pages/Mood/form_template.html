@@ -1,0 +1,77 @@
+<anvil-form layout="PerfectCast.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="pc-page">
+      <div class="ui-wrap" anvil:dom-node="missing" hidden>
+        <div class="ui-empty"><i class="ic ic-info"></i><h2>This page didn't load</h2><p anvil:dom-node="missing_text"></p>
+          <a class="ui-btn" href="#books"><i class="ic ic-book"></i>Back to the books</a></div>
+      </div>
+      <div class="ui-wrap pcx-build" anvil:dom-node="main">
+        <div class="pcx-build-stage">
+          <anvil-component type="PerfectCast.Components.Stage" name="stage"></anvil-component>
+          <p class="pcx-build-line" anvil:dom-node="line" role="status"></p>
+        </div>
+        <div class="pcx-build-side">
+          <h1 anvil:dom-node="title">Cast a mood</h1>
+          <p class="muted" anvil:dom-node="intro"></p>
+          <div class="pcx-who" anvil:dom-node="who" hidden>
+            <label class="ui-field"><span>Which book?</span><anvil-component type="DropDown" name="book_box"></anvil-component></label>
+            <label class="ui-field"><span>Which character?</span><anvil-component type="DropDown" name="char_box"></anvil-component></label>
+          </div>
+          <section class="pcx-part" aria-label="The scene">
+            <anvil-component type="PerfectCast.Components.Picker" name="coat_pick"></anvil-component>
+            <anvil-component type="PerfectCast.Components.Picker" name="weather_pick"></anvil-component>
+            <anvil-component type="PerfectCast.Components.Picker" name="light_pick"></anvil-component>
+            <anvil-component type="PerfectCast.Components.Picker" name="weapon_pick"></anvil-component>
+            <anvil-component type="Button" name="dice_button" prop:text="Surprise me" prop:role='["btn", "btn-sm", "ic-dice"]'></anvil-component>
+          </section>
+          <details class="pcx-more" anvil:dom-node="face_box">
+            <summary>A drawn face <span class="muted">if you see one</span></summary>
+            <div class="pcx-face">
+              <div class="pcx-face-pic"><anvil-component type="PerfectCast.Components.Look" name="face_look"></anvil-component></div>
+              <div>
+                <p class="small muted">Drawn from simple parts, for a character who doesn't exist. It can't look like a real person, and it isn't meant to.</p>
+                <anvil-component type="Button" name="face_button" prop:text="Draw a face" prop:role='["btn", "btn-sm", "ic-smile"]'></anvil-component>
+              </div>
+            </div>
+            <div anvil:dom-node="face_parts" hidden>
+              <anvil-component type="PerfectCast.Components.Picker" name="skin_pick"></anvil-component>
+              <anvil-component type="PerfectCast.Components.Picker" name="hair_pick"></anvil-component>
+              <anvil-component type="PerfectCast.Components.Picker" name="hair_colour_pick"></anvil-component>
+              <anvil-component type="PerfectCast.Components.Picker" name="eyes_pick"></anvil-component>
+              <anvil-component type="PerfectCast.Components.Picker" name="brow_pick"></anvil-component>
+              <anvil-component type="PerfectCast.Components.Picker" name="mouth_pick"></anvil-component>
+              <anvil-component type="PerfectCast.Components.Picker" name="ears_pick"></anvil-component>
+              <anvil-component type="PerfectCast.Components.Picker" name="scar_pick"></anvil-component>
+              <anvil-component type="PerfectCast.Components.Picker" name="marks_pick"></anvil-component>
+            </div>
+          </details>
+          <details class="pcx-more" anvil:dom-node="board_box">
+            <summary>A moodboard <span class="muted">colours, textures, things</span></summary>
+            <div class="pcx-board" anvil:dom-node="board"></div>
+            <anvil-component type="PerfectCast.Components.Picker" name="colours_pick"></anvil-component>
+            <anvil-component type="PerfectCast.Components.Picker" name="textures_pick"></anvil-component>
+            <anvil-component type="PerfectCast.Components.Picker" name="objects_pick"></anvil-component>
+          </details>
+          <details class="pcx-more" anvil:dom-node="voice_box">
+            <summary>How they sound <span class="muted">in words</span></summary>
+            <anvil-component type="PerfectCast.Components.Picker" name="accent_pick"></anvil-component>
+            <anvil-component type="PerfectCast.Components.Picker" name="pitch_pick"></anvil-component>
+            <anvil-component type="PerfectCast.Components.Picker" name="tone_pick"></anvil-component>
+          </details>
+          <label class="ui-field pcx-words"><span>In your own words <em>(optional)</em></span>
+            <anvil-component type="TextArea" name="words_box" prop:placeholder="Snow on the fur, and she still hasn't blinked." prop:height="90"></anvil-component></label>
+          <div class="pcx-again" anvil:dom-node="again" hidden>
+            <b>You've cast them before.</b>
+            <label class="ui-check"><input type="radio" name="pcx-again" value="fix" checked anvil:dom-node="again_fix"><span>Change that cast</span></label>
+            <label class="ui-check"><input type="radio" name="pcx-again" value="new" anvil:dom-node="again_new"><span>Cast again after chapter <input type="number" min="1" max="999" inputmode="numeric" anvil:dom-node="again_chapter" aria-label="The chapter you have read"><br><small class="muted">Both versions stay. The older one is marked with the chapter, and only the new one counts in the vote.</small></span></label>
+          </div>
+          <div class="pcx-publish">
+            <anvil-component type="Button" name="save_button" prop:text="Publish this cast" prop:role='["btn", "btn-primary", "btn-lg", "ic-heart"]'></anvil-component>
+            <a anvil:dom-node="actor_link" href="#books" hidden>Name an actor instead</a>
+          </div>
+          <p class="small muted" anvil:dom-node="fans"></p>
+        </div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

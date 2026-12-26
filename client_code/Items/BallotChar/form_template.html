@@ -1,0 +1,13 @@
+<div class="pc-item-host"><section class="pcx-bc">
+  <anvil-component type="CheckBox" name="on_box" prop:role='["pcx-bc-on"]'></anvil-component>
+  <div class="pcx-bc-in" anvil:dom-node="inside">
+    <div class="ui-seg" role="group" aria-label="What do they choose between?">
+      <button type="button" anvil:name="kind_mood" data-kind="mood" anvil:on-dom:click="self.kind_click">Moods, drawn</button>
+      <button type="button" anvil:name="kind_stars" data-kind="stars" anvil:on-dom:click="self.kind_click">Actors, by name</button>
+    </div>
+    <div anvil:dom-node="moods"><div class="pcx-bc-looks" anvil:dom-node="looks"></div>
+      <anvil-component type="Button" name="add_button" prop:text="Add a mood" prop:role='["btn", "btn-sm", "ic-plus"]'></anvil-component></div>
+    <label class="ui-field" anvil:dom-node="names"><span>One name per line <em>(names only, no pictures)</em></span>
+      <anvil-component type="TextArea" name="names_box" prop:height="110"></anvil-component></label>
+  </div>
+</section></div>

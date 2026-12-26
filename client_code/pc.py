@@ -155,10 +155,11 @@ def upload_file(file, kind="portrait", label=""):
         state.toast(problem, "error")
         return None
     from .Dialogs.Crop import Crop
-    c = alert(Crop(file=file, kind=kind, label=label), buttons=[], role="app-dialog")
+    rules = state.call_quiet("get_rules") or {}
+    c = alert(Crop(file=file, kind=kind, label=label, safe=rules.get("photo_mode") == "safe"), buttons=[], role="app-dialog")
     if not c:
         return None
-    r = state.call("upload_photo", c["full"], c["thumb"], c.get("label") or label or "", kind)
+    r = state.call("upload_photo", c["full"], c["thumb"], c.get("label") or label or "", kind, c.get("rights"))
     if r:
         state.toast("Saved (%s)" % kb(c["bytes"]), "ok")
     return r
@@ -167,3 +168,49 @@ def upload_file(file, kind="portrait", label=""):
 def loose(x):
     """Hand a value through untyped (the validator's stubs miss a few DOM methods, e.g. FileList.item)."""
     return x
+
+
+def esc(s):
+    """Text for innerHTML."""
+    return str(s if s is not None else "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;").replace("'", "&#39;")
+
+
+def ask(fn, *args):
+    """A server call whose words may be stopped by the kindness check: that reply comes back whole (r["kind"]); every
+    other refusal is shown and gives None."""
+    r = anvil.server.call(fn, *args)
+    if isinstance(r, dict) and r.get("ok") is False and not r.get("kind"):
+        state.toast(r.get("error") or "That didn't work.", "error")
+        return None
+    return r
+
+
+def stopped(r, text, can_ask=True):
+    """The kindness dialog. True = "Ask a moderator"."""
+    from .Dialogs.Kindness import Kindness
+    return alert(Kindness(hit=r["kind"], text=text, can_ask=can_ask), buttons=[], role="app-dialog") == "ask"
+
+
+def keep(name, value):
+    """A draft in this browser (survives signing in and closing the tab). None forgets it."""
+    state.store_set("pcx-" + name, json.dumps(value) if value is not None else "")
+
+
+def kept(name):
+    raw = state.store_get("pcx-" + name)
+    try:
+        return json.loads(str(raw)) if raw else None
+    except ValueError:
+        return None
+
+
+def programme(book, rows):
+    """The whole cast on one picture (drawings and names, never photos)."""
+    if not rows:
+        state.toast("Nobody has cast this book yet.", "error")
+        return
+    try:
+        window.PCX.programme(js({"title": book["title"], "author": book.get("author") or "", "example": bool(book.get("demo")), "rows": rows}))
+        state.toast("Saved! Share it anywhere.", "ok")
+    except Exception as e:
+        state.toast(str(getattr(e, "message", "") or e) or "The picture couldn't be made.", "error")

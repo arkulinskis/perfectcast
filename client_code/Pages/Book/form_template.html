@@ -13,6 +13,7 @@
             <div>
               <h1 anvil:dom-node="title"></h1>
               <div class="by" anvil:dom-node="by"></div>
+              <p class="pcx-example" anvil:dom-node="example" hidden>An example book: it, its author and its fans are made up.</p>
               <div class="stats"><span class="pc-when" anvil:dom-node="when"></span><anvil-component type="PerfectCast.Components.Spice" name="spice"></anvil-component><span><i class="ic ic-heart"></i> <span anvil:dom-node="casts"></span></span><span><i class="ic ic-users"></i> <span anvil:dom-node="fans"></span></span></div>
               <p class="blurb" anvil:dom-node="blurb"></p>
               <div class="pc-chips bp-tropes"><anvil-component type="RepeatingPanel" name="tropes_panel" prop:item_template="PerfectCast.Items.Tag" prop:role='["contents"]'></anvil-component></div>
@@ -27,14 +28,42 @@
         <div class="ui-wrap">
           <div class="bp-pending" anvil:dom-node="pending" hidden><i class="ic ic-clock"></i> This book is waiting for an admin's review. Only you (and the admins) can see it for now.</div>
           <section anvil:dom-node="cast_section">
-            <div class="pc-section-head"><div><h2>The fans' dream cast</h2><p class="muted bp-intro">Every character, with the star most fans picked. Tap one to see every collage, or cast them yourself.</p></div>
-              <anvil-component type="Button" name="suggest_button" prop:text="A character is missing" prop:role='["btn", "btn-sm", "ic-plus"]'></anvil-component>
+            <div class="pcx-programme">
+              <h2>The cast</h2>
+              <p class="pcx-programme-sub">as the fans of <i anvil:dom-node="prog_title"></i> see it</p>
+              <anvil-component type="RepeatingPanel" name="chars_panel" prop:item_template="PerfectCast.Items.Programme" prop:role='["contents"]'></anvil-component>
             </div>
-            <div class="bp-chars"><anvil-component type="RepeatingPanel" name="chars_panel" prop:item_template="PerfectCast.Items.CharCard" prop:role='["contents"]'></anvil-component></div>
+            <div class="ui-row pcx-programme-tools">
+              <anvil-component type="Button" name="picture_button" prop:text="Save the whole cast as a picture" prop:role='["btn", "ic-download"]'></anvil-component>
+              <anvil-component type="Button" name="suggest_button" prop:text="A character is missing" prop:role='["btn", "btn-ghost", "ic-plus"]'></anvil-component>
+            </div>
+          </section>
+          <div class="pcx-two" anvil:dom-node="aside">
+            <section>
+              <h2>Your place in the book</h2>
+              <anvil-component type="PerfectCast.Components.Place" name="place"></anvil-component>
+              <anvil-component type="Button" name="want_button" prop:text="Want to read" prop:role='["btn", "btn-sm", "ic-plus"]'></anvil-component>
+            </section>
+            <section>
+              <h2>Cast votes</h2>
+              <anvil-component type="RepeatingPanel" name="events_panel" prop:item_template="PerfectCast.Items.EventLine" prop:role='["contents"]'></anvil-component>
+              <p class="muted" anvil:dom-node="no_events">Do you have followers who read this? Open a vote on the cast, with one link and a closing time.</p>
+              <anvil-component type="Button" name="event_button" prop:text="Open a cast vote" prop:role='["btn", "btn-sm", "ic-calendar"]'></anvil-component>
+            </section>
+          </div>
+          <section class="pcx-shops" anvil:dom-node="shops" hidden>
+            <h2>Find the book</h2>
+            <div anvil:dom-node="shop_links"></div>
+            <label class="small muted" anvil:dom-node="country_label" hidden>Shops for <select anvil:dom-node="country"></select></label>
+            <p class="small muted" anvil:dom-node="shop_note"></p>
           </section>
           <section class="pc-section" anvil:dom-node="recent" hidden>
             <div class="pc-section-head"><h2>Latest collages</h2></div>
             <div class="pc-casts"><anvil-component type="RepeatingPanel" name="recent_panel" prop:item_template="PerfectCast.Items.CastCard" prop:role='["contents"]'></anvil-component></div>
+          </section>
+          <section class="pc-section" anvil:dom-node="similar" hidden>
+            <h2>If you liked the feel of it</h2>
+            <ul class="pcx-similar" anvil:dom-node="similar_list"></ul>
           </section>
         </div>
       </div>

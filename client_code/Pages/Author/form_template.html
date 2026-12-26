@@ -1,0 +1,20 @@
+<anvil-form layout="PerfectCast.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="pc-page">
+      <div class="ui-wrap" anvil:dom-node="missing" hidden>
+        <div class="ui-empty"><i class="ic ic-info"></i><h2>This page didn't load</h2><p anvil:dom-node="missing_text"></p>
+          <a class="ui-btn" href="#books"><i class="ic ic-book"></i>Back to the books</a></div>
+      </div>
+      <div class="ui-wrap ui-narrow" anvil:dom-node="main">
+        <h1 anvil:dom-node="title"></h1>
+        <p anvil:dom-node="hello"></p>
+        <p>You choose the coat, the weather, the light, and a few words if you like. Only what you enter yourself appears, with an Author mark beside it, apart from the fans' votes. You can change or delete it whenever you want.</p>
+        <p class="ui-note" anvil:dom-node="status" role="status"></p>
+        <anvil-component type="Button" name="accept_button" prop:text="Accept the invitation" prop:role='["btn", "btn-primary", "btn-lg", "ic-check"]'></anvil-component>
+        <div anvil:dom-node="chars_box" hidden><h2 class="pcx-h">Your characters</h2>
+          <div class="pc-chips"><anvil-component type="RepeatingPanel" name="chars_panel" prop:item_template="PerfectCast.Items.LinkChip" prop:role='["contents"]'></anvil-component></div></div>
+        <p class="small muted pcx-h">The mark is given by hand, after we've checked with you that it's really you.</p>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

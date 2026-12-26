@@ -1,0 +1,11 @@
+<div class="pc-item-host"><article class="pcx-voice">
+  <button type="button" class="pcx-play" anvil:dom-node="play" anvil:on-dom:click="self.play_click"><i class="ic ic-volume" aria-hidden="true"></i><span anvil:dom-node="play_text">Play</span></button>
+  <div><p class="pcx-voice-line" anvil:dom-node="line"></p>
+    <p class="small muted"><a anvil:dom-node="who" href="#books"></a> <span anvil:dom-node="how"></span></p>
+    <p class="small pcx-wait" anvil:dom-node="wait" hidden>Waiting for a moderator. Only you can hear it.</p></div>
+  <div class="ui-row">
+    <anvil-component type="Button" name="vote_button" prop:text="That's them" prop:role='["btn", "btn-sm", "ic-heart"]'></anvil-component>
+    <anvil-component type="Button" name="delete_button" prop:text="Delete" prop:role='["btn", "btn-sm", "btn-danger", "ic-trash"]'></anvil-component>
+    <anvil-component type="Button" name="report_button" prop:text="Report" prop:role='["btn", "btn-sm", "btn-ghost", "ic-flag"]'></anvil-component>
+  </div>
+</article></div>

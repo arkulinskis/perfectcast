@@ -1,33 +1,23 @@
 <anvil-form layout="PerfectCast.Layouts.Shell">
   <anvil-block slot="content">
     <div class="page-landing">
-      <section class="lp-hero">
-        <div class="ui-wrap">
-          <div>
-            <h1>Who do you see <em>when you read?</em></h1>
-            <p class="lp-lead">Fan-casting for romantasy readers: every new release, every character, and your dream cast as a gorgeous photo collage. Swoon over other fans' picks and watch the fandom crown its favourites.</p>
-            <div class="lp-cta" anvil:dom-node="guest_cta">
-              <a class="ui-btn primary lg" href="#auth/signup">Start casting, it's free <i class="ic ic-arrow"></i></a>
-              <a class="ui-btn lg" href="#books">Browse new releases</a>
-              <a class="ui-btn lg ghost" href="#duel"><i class="ic ic-crown"></i>Play a swoon-off</a>
-            </div>
-            <div class="lp-cta" anvil:dom-node="member_cta" hidden>
-              <a class="ui-btn primary lg" href="#books">Open the shelf <i class="ic ic-arrow"></i></a>
-            </div>
-            <div class="lp-proof">
-              <span><i class="ic ic-check"></i>Every new release</span>
-              <span><i class="ic ic-check"></i>Your own photo collages</span>
-              <span><i class="ic ic-check"></i>No endless threads</span>
-            </div>
+      <section class="pcx-hero">
+        <div class="ui-wrap pcx-build">
+          <div class="pcx-build-stage">
+            <anvil-component type="PerfectCast.Components.Stage" name="stage"></anvil-component>
           </div>
-          <div class="lp-art" aria-hidden="true">
-            <div class="lp-book"><small>THE EMBER COURTS</small><i class="ic ic-crown"></i><b>A Crown of<br>Ash &amp; Honey</b><small>MIRELLE THORNE</small></div>
-            <div class="lp-pol p1"><i class="lp-face"></i><span>The lead</span></div>
-            <div class="lp-pol p2"><i class="lp-face"></i><span>The prince</span></div>
-            <div class="lp-pol p3"><i class="lp-face"></i><span>The villain</span></div>
-            <div class="lp-vote"><span><i class="ic ic-crown"></i> Fans' pick for Isolde</span><b>Saoirse Vale</b><div class="pc-meter"><b style="width:62%"></b></div><span>62% of collages</span></div>
-            <div class="lp-heart"><i class="ic ic-heartfill"></i></div>
-            <span class="lp-spark s1">&#10022;</span><span class="lp-spark s2">&#10022;</span><span class="lp-spark s3">&#10022;</span>
+          <div class="pcx-build-side">
+            <h1>Who do you see <em>when you read?</em></h1>
+            <p class="lp-lead">Tap the scene until it looks right. Then see how other romantasy readers picture the same character.</p>
+            <anvil-component type="PerfectCast.Components.Picker" name="coat_pick"></anvil-component>
+            <anvil-component type="PerfectCast.Components.Picker" name="weather_pick"></anvil-component>
+            <anvil-component type="PerfectCast.Components.Picker" name="light_pick"></anvil-component>
+            <anvil-component type="PerfectCast.Components.Picker" name="weapon_pick"></anvil-component>
+            <div class="pcx-publish">
+              <anvil-component type="Button" name="cast_button" prop:text="Cast this mood" prop:role='["btn", "btn-primary", "btn-lg", "ic-sparkle"]'></anvil-component>
+              <a class="ui-btn lg" href="#books" anvil:dom-node="browse">Browse new books</a>
+            </div>
+            <p class="small muted">Free. No account needed to try, and nobody's photo either.</p>
           </div>
         </div>
       </section>
@@ -39,50 +29,41 @@
         </div>
       </section>
 
-      <section class="lp-section" id="how">
+      <section class="lp-section pcx-say3" id="how">
         <div class="ui-wrap">
-          <div class="lp-head"><h2>How it works</h2><p>From the last page to your dream cast in a couple of minutes.</p></div>
-          <div class="lp-steps">
-            <div class="ui-card lp-step"><h3>Pick a new release</h3><p class="muted">Browse the newest romantasy books, with covers, tropes and spice levels. Every character is listed.</p></div>
-            <div class="ui-card lp-step"><h3>Cast with your own photos</h3><p class="muted">Add up to six stars per character. Frame each photo in a tap; we keep a small copy in your drawer to reuse anytime.</p></div>
-            <div class="ui-card lp-step"><h3>See who the fans crown</h3><p class="muted">Swoon over other collages, comment, and watch the fans' pick rise to the top of every character.</p></div>
-          </div>
+          <h2>From the last page to your cast</h2>
+          <ol>
+            <li><b>Pick a character.</b> New and upcoming romantasy books, with everyone who matters in them.</li>
+            <li><b>Give them a mood.</b> A coat, the weather, a light, something in their hand. Add a drawn face, a moodboard or a few words if you like.</li>
+            <li><b>See the fans' cast.</b> Every choice counts once. You see what most readers picture, and how that changes after chapter twenty.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="lp-section pcx-list">
+        <div class="ui-wrap">
+          <h2>Made for people who argue about casting</h2>
+          <dl>
+            <dt>Spoilers stay shut</dt><dd>A comment carries the chapter it needs. Until you've read that far, its words aren't even sent to you.</dd>
+            <dt>Cast again as you read</dt><dd>You saw them one way in chapter two and another in chapter twenty. Both versions stay, and the newest one counts.</dd>
+            <dt>Actors, if you like</dt><dd>Name the actors you see and lay them out as a collage. A name is enough, and a <a href="#duel">swoon-off</a> settles the rest.</dd>
+            <dt>How they sound</dt><dd>Describe the voice, or read a line in your own.</dd>
+            <dt>A vote for your followers</dt><dd>Run a book account? Open a cast vote with one link and a closing time, and share the result.</dd>
+            <dt>Kind to real people</dt><dd>Say anything about a character. Judgements about an actor's body, age or love life don't get posted.</dd>
+          </dl>
         </div>
       </section>
 
       <section class="lp-section">
         <div class="ui-wrap">
-          <div class="lp-head"><h2>A home for fan-casts, not another thread</h2></div>
-          <div class="ui-grid lp-feats">
-            <div class="ui-card lp-feature"><i class="ic ic-book"></i><h3>Every new romantasy</h3><p>New releases and upcoming books with countdowns. Missing one? Suggest it with its characters.</p></div>
-            <div class="ui-card lp-feature"><i class="ic ic-grid"></i><h3>Four collage styles</h3><p>Leading star, gallery grid, polaroid wall or film strip, in rose, violet, crimson or midnight.</p></div>
-            <div class="ui-card lp-feature"><i class="ic ic-image"></i><h3>A tidy photo drawer</h3><p>Photos are cropped and shrunk on your phone before upload. Reuse them across collages, rename, clean up.</p></div>
-            <div class="ui-card lp-feature"><i class="ic ic-crown"></i><h3>The fans' pick</h3><p>Every character shows the stars fans chose most, with a podium, the share of the vote, and how the studio's casting compares.</p></div>
-            <div class="ui-card lp-feature"><i class="ic ic-heart"></i><h3>Swoons and comments</h3><p>Heart the collages you love, play swoon-offs, talk about them (spoilers stay behind a tap), and build your own fan page.</p></div>
-            <div class="ui-card lp-feature"><i class="ic ic-download"></i><h3>Save and share</h3><p>Turn any collage into a ready-to-post image for your socials, or share its link.</p></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="lp-section">
-        <div class="ui-wrap">
-          <div class="lp-head"><h2>Questions</h2></div>
+          <h2>Questions</h2>
           <div class="lp-faq">
-            <details><summary>Is it free?</summary><p>Yes. PerfectCast is free, with no ads.</p></details>
-            <details><summary>Which books are on PerfectCast?</summary><p>New and upcoming romantasy releases. Members can suggest books and characters; an admin checks them before they go live.</p></details>
-            <details><summary>Which photos can I use?</summary><p>Photos of public figures that you're allowed to share. No private people, nothing explicit. Members can report a collage and admins remove what breaks the rules.</p></details>
-            <details><summary>Why are photos so small?</summary><p>To keep things fast and light, every photo is cropped on your device and saved at 600×750 pixels (a book cover at 600×900). Each member can keep up to 60 photos.</p></details>
-            <details><summary>Who can see my collages?</summary><p>Everyone: collages, captions and comments are public, with your display name. Your email is never shown. The Privacy &amp; Terms page has the details.</p></details>
+            <details><summary>Is it free?</summary><p>Yes, all of it.</p></details>
+            <details><summary>Which books are on PerfectCast?</summary><p>New and upcoming romantasy releases. Members can suggest books and characters; an admin checks them before they go live. Some books are examples: they, their authors and their fans are made up, and the page says so.</p></details>
+            <details><summary>Do I need photos?</summary><p>No. A mood is drawn by the app from what you choose. If you'd rather name actors, a name is enough. A picture is optional: please use one you made yourself or have a licence for.</p></details>
+            <details><summary>Something here shows my picture, name or voice. Can you take it down?</summary><p>Yes, <a href="#rules/takedown">ask us here</a>. You don't need an account.</p></details>
+            <details><summary>Who can see my casts?</summary><p>Everyone: moods, collages, captions and comments are public, with the name you choose. Your email is never shown, and how far you've read stays private. The Privacy &amp; Terms page has the details.</p></details>
             <details><summary>Does it work on my phone?</summary><p>Yes. It works in any modern browser, and you can add it to your home screen.</p></details>
-          </div>
-        </div>
-      </section>
-
-      <section class="lp-section">
-        <div class="ui-wrap">
-          <div class="lp-band">
-            <div><h2>Your dream cast is waiting.</h2><p>Join the fans casting the newest romantasy, one collage at a time.</p></div>
-            <a class="ui-btn lg" href="#auth/signup" anvil:dom-node="band_link">Start casting, it's free</a>
           </div>
         </div>
       </section>

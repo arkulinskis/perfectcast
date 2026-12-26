@@ -21,17 +21,23 @@
               <anvil-component type="Button" name="delete_button" prop:text="Delete" prop:role='["btn", "btn-danger", "ic-trash"]'></anvil-component>
               <anvil-component type="Button" name="report_button" prop:text="Report" prop:role='["btn", "btn-ghost", "ic-flag"]'></anvil-component>
             </div>
+            <p class="pcx-shield" anvil:dom-node="shield" hidden></p>
             <h3>The stars</h3>
             <div class="cs-stars"><anvil-component type="RepeatingPanel" name="stars_panel" prop:item_template="PerfectCast.Items.StarLine" prop:role='["contents"]'></anvil-component></div>
+            <div anvil:dom-node="older" hidden><h3>How it changed while they read</h3><anvil-component type="RepeatingPanel" name="older_panel" prop:item_template="PerfectCast.Items.OldCast" prop:role='["contents"]'></anvil-component></div>
             <h3>Comments <span class="muted small" anvil:dom-node="ccount"></span></h3>
             <div class="cs-comments"><anvil-component type="RepeatingPanel" name="comments_panel" prop:item_template="PerfectCast.Items.Comment" prop:role='["contents"]'></anvil-component></div>
             <p class="muted" anvil:dom-node="no_comments" hidden>No comments yet. Say something nice!</p>
             <div class="cs-add" anvil:name="add_part">
               <anvil-component type="TextArea" name="comment_box" prop:placeholder="Say something about this collage"></anvil-component>
               <anvil-component type="Button" name="post_button" prop:text="Post" prop:role='["btn", "btn-primary", "ic-arrow"]'></anvil-component>
-              <anvil-component type="CheckBox" name="spoiler_box" prop:text="Contains spoilers (readers tap to reveal it)" prop:role='["cs-spoil"]'></anvil-component>
+              <div class="cs-spoil pcx-shieldpick">
+                <anvil-component type="CheckBox" name="spoiler_box" prop:text="It gives something away"></anvil-component>
+                <label class="small" anvil:dom-node="chapter_label" hidden>from chapter <input type="number" min="1" max="999" inputmode="numeric" anvil:dom-node="chapter" aria-label="The chapter it gives away"> <span class="muted" anvil:dom-node="chapter_note"></span></label>
+              </div>
             </div>
             <p class="cs-join" anvil:dom-node="join" hidden><a href="#auth/signup">Sign up</a> to join the conversation.</p>
+            <details class="pcx-more" anvil:dom-node="place_box"><summary>How far have you read? <span class="muted">private, opens the comments you're ready for</span></summary><anvil-component type="PerfectCast.Components.Place" name="place"></anvil-component></details>
           </div>
         </div>
         <section class="pc-section" anvil:dom-node="more" hidden>

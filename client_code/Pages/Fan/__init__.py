@@ -31,5 +31,9 @@ class Fan(FanTemplate):
         n["since"].textContent = ("Since " + state.month_year(f["joined"])) if f.get("joined") else ""
         self.stars_panel.items = [{"href": router.href("stars", s["star"]), "label": s["name"], "icon": "star"} for s in d.get("stars") or []]
         self.casts_panel.items = d.get("castings") or []
-        self.no_casts.visible = not k
+        moods = [dict(m, _for=True) for m in d.get("moods") or []]
+        pc.show(n["moods"], bool(moods))
+        pc.show(n["collages_h"], bool(moods) and k > 0)
+        self.moods_panel.items = moods
+        self.no_casts.visible = not k and not moods
         n["empty_line"].textContent = "Cast your first character!" if f.get("me") else "Nothing to see here yet."

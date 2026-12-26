@@ -1,0 +1,30 @@
+<anvil-form layout="PerfectCast.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="pc-page">
+      <div class="ui-wrap" anvil:dom-node="missing" hidden>
+        <div class="ui-empty"><i class="ic ic-info"></i><h2>This page didn't load</h2><p anvil:dom-node="missing_text"></p>
+          <a class="ui-btn" href="#books"><i class="ic ic-book"></i>Back to the books</a></div>
+      </div>
+      <div class="ui-wrap ui-narrow" anvil:dom-node="main">
+        <h1>Open a cast vote</h1>
+        <p class="muted">One link for your followers, one book, one closing time. When it closes, the same link shows the result.</p>
+        <p>For <a anvil:dom-node="book_link" href="#books"></a></p>
+        <div class="ui-stack">
+          <label class="ui-field"><span>Your name, as your followers know you</span><anvil-component type="TextBox" name="creator_box" prop:placeholder="For example @midnightreads"></anvil-component></label>
+          <label class="ui-field"><span>Title</span><anvil-component type="TextBox" name="title_box"></anvil-component></label>
+          <label class="ui-field"><span>A few words <em>(optional)</em></span><anvil-component type="TextArea" name="intro_box" prop:height="80"></anvil-component></label>
+          <label class="ui-field"><span>Your page or channel <em>(optional, https only)</em></span><anvil-component type="TextBox" name="link_box" prop:placeholder="https://"></anvil-component></label>
+          <label class="ui-field"><span>It closes</span><input type="datetime-local" anvil:dom-node="closes"></label>
+          <p class="ui-hint" anvil:dom-node="zone"></p>
+        </div>
+        <h2 class="pcx-h">On the ballot</h2>
+        <p class="muted" anvil:dom-node="ballot_note"></p>
+        <anvil-component type="RepeatingPanel" name="ballot_panel" prop:item_template="PerfectCast.Items.BallotChar" prop:role='["contents"]'></anvil-component>
+        <div class="pcx-publish">
+          <anvil-component type="Button" name="save_button" prop:text="Open the vote" prop:role='["btn", "btn-primary", "btn-lg", "ic-check"]'></anvil-component>
+        </div>
+        <p class="small muted">You speak for yourself here. Please don't write that an author, a publisher or a studio takes part or agrees. If you are paid for this event, say so in the text above.</p>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

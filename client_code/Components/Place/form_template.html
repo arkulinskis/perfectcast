@@ -1,0 +1,17 @@
+---
+custom_component: true
+toolbox_item:
+  title: Reading place
+  group: PerfectCast
+help_text: |
+  How far the member has read this book, private to them. fill(book_key, reading); raises x-moved (reading) after saving.
+---
+<div class="pcx-place">
+  <p class="pcx-place-now"><i class="ic ic-book" aria-hidden="true"></i><span anvil:dom-node="now" role="status"></span></p>
+  <div class="ui-row">
+    <label class="pcx-place-ch">Chapter <input type="number" min="0" max="999" inputmode="numeric" anvil:dom-node="chapter"></label>
+    <anvil-component type="Button" name="save_button" prop:text="That's where I am" prop:role='["btn", "btn-sm"]'></anvil-component>
+    <anvil-component type="Button" name="done_button" prop:text="I've finished it" prop:role='["btn", "btn-sm", "ic-check"]'></anvil-component>
+  </div>
+  <p class="small muted pcx-place-note">Only you can see this. It decides which spoilers we send you.</p>
+</div>

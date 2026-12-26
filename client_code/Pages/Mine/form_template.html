@@ -1,8 +1,8 @@
 <anvil-form layout="PerfectCast.Layouts.Shell">
   <anvil-block slot="content">
     <div class="ui-wrap">
-      <div class="ui-page-head"><div><h1>My casts</h1><p class="muted">Your collages, your swoons, your corner of the fandom.</p></div>
-        <a class="ui-btn primary" href="#books"><i class="ic ic-sparkle"></i>Cast someone new</a></div>
+      <div class="ui-page-head"><div><h1>My casts</h1><p class="muted">Your casts, your books, your corner of the fandom.</p></div>
+        <a class="ui-btn primary" href="#mood"><i class="ic ic-sparkle"></i>Cast someone new</a></div>
       <div class="mn-stats">
         <div class="ui-card"><div class="ui-stat"><b anvil:dom-node="s_casts"></b><span anvil:dom-node="s_casts_l"></span></div></div>
         <div class="ui-card"><div class="ui-stat"><b anvil:dom-node="s_hearts"></b><span>swoons received</span></div></div>
@@ -16,6 +16,24 @@
         </div>
         <a class="ui-btn sm soft" anvil:dom-node="fan_link" href="#books"><i class="ic ic-eye"></i>My public page</a>
       </div>
+      <p class="ui-note" anvil:dom-node="unnamed" hidden>Others see you as "A fan". <a href="#profile">Choose the name they should see</a>. We never show your email.</p>
+      <div class="pcx-two">
+        <section>
+          <h2>Your books</h2>
+          <anvil-component type="RepeatingPanel" name="shelf_panel" prop:item_template="PerfectCast.Items.ShelfRow" prop:role='["contents"]'></anvil-component>
+          <p class="muted" anvil:dom-node="no_shelf">Mark a book as "want to read", or tell us your chapter. Only you see this.</p>
+        </section>
+        <section>
+          <h2>Your cast votes</h2>
+          <anvil-component type="RepeatingPanel" name="events_panel" prop:item_template="PerfectCast.Items.EventLine" prop:role='["contents"]'></anvil-component>
+          <p class="muted" anvil:dom-node="no_events">Do your followers read what you read? Open a cast vote from any book's page.</p>
+        </section>
+      </div>
+      <section class="pc-section">
+        <h2>Your moods</h2>
+        <div class="pcx-moods"><anvil-component type="RepeatingPanel" name="moods_panel" prop:item_template="PerfectCast.Items.MoodCard" prop:role='["contents"]'></anvil-component></div>
+        <p class="muted" anvil:dom-node="no_moods">Nothing yet. <a href="#mood">Cast a mood</a>: a coat, the weather, a light. No photo needed.</p>
+      </section>
       <section anvil:dom-node="waiting" hidden>
         <div class="pc-section-head"><h2>Finish the cast</h2><span class="muted small">Characters from books you've started</span></div>
         <div class="pc-scroll mn-wait" tabindex="0" aria-label="Characters still to cast"><anvil-component type="RepeatingPanel" name="wait_panel" prop:item_template="PerfectCast.Items.WaitCard" prop:role='["contents"]'></anvil-component></div>
@@ -23,7 +41,7 @@
       <section class="pc-section">
         <div class="pc-section-head"><h2>Your collages</h2></div>
         <div class="pc-casts"><anvil-component type="RepeatingPanel" name="casts_panel" prop:item_template="PerfectCast.Items.CastCard" prop:role='["contents"]'></anvil-component></div>
-        <div class="ui-empty" anvil:name="no_casts"><i class="ic ic-sparkle"></i><h3>No collages yet</h3><p>Open a book, pick a character, and cast your dream stars.</p>
+        <div class="ui-empty" anvil:name="no_casts"><i class="ic ic-sparkle"></i><h3>No collages yet</h3><p>A collage names the actors you see. Open a character and choose "Name an actor".</p>
           <a class="ui-btn primary" href="#books">Browse new releases</a></div>
       </section>
       <section class="pc-section" anvil:dom-node="swooned" hidden>

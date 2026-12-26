@@ -19,7 +19,14 @@ PAGES = {
     "book": (None, "Book"),
     "character": (None, "Character"),
     "cast": (None, "Collage"),
+    "mood": (None, "Cast a mood"),
+    "look": (None, "A fan's cast"),
     "castedit": ("user", "Cast a character"),
+    "event": (None, "Cast vote"),
+    "eventnew": ("user", "Open a cast vote"),
+    "voices": (None, "Voices"),
+    "rules": (None, "Pictures, kindness and your rights"),
+    "author": (None, "For authors"),
     "stars": (None, "Stars"),
     "duel": (None, "Swoon-off"),
     "mine": ("user", "My casts"),
@@ -61,6 +68,27 @@ def _form(name):
     if name == "cast":
         from .Pages.Cast import Cast
         return Cast
+    if name == "mood":
+        from .Pages.Mood import Mood
+        return Mood
+    if name == "look":
+        from .Pages.MoodCast import MoodCast
+        return MoodCast
+    if name == "event":
+        from .Pages.Event import Event
+        return Event
+    if name == "eventnew":
+        from .Pages.EventNew import EventNew
+        return EventNew
+    if name == "voices":
+        from .Pages.Voices import Voices
+        return Voices
+    if name == "rules":
+        from .Pages.Rules import Rules
+        return Rules
+    if name == "author":
+        from .Pages.Author import Author
+        return Author
     if name == "castedit":
         from .Pages.CastEdit import CastEdit
         return CastEdit

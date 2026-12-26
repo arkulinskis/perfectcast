@@ -55,11 +55,17 @@ class CastEdit(CastEditTemplate):
             n["second_link"].textContent = "Cancel"
             n["second_link"].className = "ui-btn ghost block"
             pc.link(n["second_link"], router.href("character", c["key"]))
+        pc.link(n["mood_link"], router.href("mood", self.key))
+        pc.show(n["again"], bool(dr))
+        n["again_chapter"].addEventListener("input", self._again_typed)
         self.slots_panel.add_event_handler("x-slot", self._slot)
         self.slots_panel.add_event_handler("x-typed", self._typed)
         self.favs_panel.add_event_handler("x-chip", self._fav)
         self._draw_style()
         self._draw_slots()
+
+    def _again_typed(self, event):
+        self.dom_nodes["again_new"].checked = True
 
     @staticmethod
     def _blank():
@@ -196,9 +202,32 @@ class CastEdit(CastEditTemplate):
             state.toast("Every star needs a name.", "error")
             return
         out = [{"name": p["name"].strip(), "photo": p.get("photo"), "note": (p.get("note") or "").strip()} for p in picks]
+        n, again, caption, ask = self.dom_nodes, None, self.st["caption"], []
+        if self.d.get("draft") and n["again_new"].checked:
+            again = n["again_chapter"].value
+            if not again:
+                state.toast("Which chapter have you read? Type the number.", "error")
+                n["again_chapter"].focus()
+                return
         self.save_button.enabled = False
         try:
-            r = state.call("save_casting", self.key, self.st["caption"], self.st["layout"], self.st["tone"], out)
+            r = pc.ask("save_casting", self.key, caption, self.st["layout"], self.st["tone"], out, again)
+            while r and r.get("kind"):  # words about a real person: change them, or publish without and ask a moderator
+                if not pc.stopped(r, r["text"]):
+                    return
+                ask.append((r["where"], r["text"]))
+                if r["where"] == "caption":
+                    caption = ""
+                else:
+                    for p in out:
+                        if p["note"] == r["text"]:
+                            p["note"] = ""
+                r = pc.ask("save_casting", self.key, caption, self.st["layout"], self.st["tone"], out, again)
+            if r:
+                for where, words in ask:
+                    a = state.call("ask_moderator", where, self.key, words)
+                    if a:
+                        state.toast(a["message"], "ok")
         finally:
             self.save_button.enabled = True
         if r:

@@ -1,0 +1,45 @@
+<anvil-form layout="PerfectCast.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="pc-page">
+      <div class="ui-wrap ui-narrow pcx-rules">
+        <section class="ui-note" anvil:dom-node="answer" hidden>
+          <h2 anvil:dom-node="answer_h"></h2><p anvil:dom-node="answer_p"></p>
+          <p class="small">Keep this address: it's the only place where the answer appears.</p>
+        </section>
+        <h1>Pictures, kindness and your rights</h1>
+        <p class="muted">How we'd like casting to work here. This is a set of house rules, not legal advice.</p>
+
+        <h2>Pictures</h2>
+        <p>You don't need a photo to cast somebody. A mood is drawn by the app from what you choose, so nobody else's picture is used, and nobody real is shown.</p>
+        <p>If you'd rather name an actor, a name is enough. When you do add a picture, use one you made yourself or one you have a licence for, and say where it's from.</p>
+        <p anvil:dom-node="mode"></p>
+
+        <h2>Kindness</h2>
+        <p>Say what you like about a character: they don't exist. About a real person, please don't post judgements of their body, age, ethnicity or relationships. "I pictured somebody else" is always fine. Our check stops such words before they're posted and tells you why. It makes mistakes, so you can always ask a moderator to read your text.</p>
+
+        <h2>Voices</h2>
+        <p>Recordings are members' own voices, for grown-ups only, and a moderator listens to each one before it goes live. No imitations of real people and no computer voices. The person who recorded a line can delete it at any time.</p>
+
+        <h2>Spoilers</h2>
+        <p>A comment can carry the chapter it needs. Until you've told us you have read that far, its words aren't sent to you at all, only the number of the chapter. How far you've read is private.</p>
+
+        <h2>Votes</h2>
+        <p>One vote per person and character. Casting again after a later chapter replaces your earlier vote; the older version stays to look at. Moods and actors are counted apart. An author's own cast is shown on its own and doesn't count as a fan's vote.</p>
+
+        <h2 id="takedown" anvil:dom-node="form_h">Ask us to take something down</h2>
+        <p>Is it your picture, your name, your face or your voice? Tell us where it is. You don't need an account. A moderator reads every request, and you get a private page with the answer.</p>
+        <div class="ui-stack" anvil:dom-node="form">
+          <label class="ui-field"><span>What is it?</span><anvil-component type="DropDown" name="kind_box"></anvil-component></label>
+          <label class="ui-field"><span>Who are you?</span><anvil-component type="DropDown" name="relation_box"></anvil-component></label>
+          <label class="ui-field"><span>The address of the page it's on</span><anvil-component type="TextBox" name="target_box" prop:placeholder="https://perfectcast.arvifun.com/#cast/..."></anvil-component></label>
+          <label class="ui-field"><span>What should go, and why?</span><anvil-component type="TextArea" name="statement_box" prop:height="110"></anvil-component></label>
+          <label class="ui-field"><span>Your name</span><anvil-component type="TextBox" name="name_box"></anvil-component></label>
+          <label class="ui-field"><span>Your email <em>(only for questions about this request)</em></span><anvil-component type="TextBox" name="email_box" prop:type="email"></anvil-component></label>
+          <anvil-component type="CheckBox" name="true_box" prop:text="What I wrote is true, as far as I know."></anvil-component>
+          <anvil-component type="Button" name="send_button" prop:text="Send the request" prop:role='["btn", "btn-primary"]'></anvil-component>
+        </div>
+        <p class="small muted">For background: Canada's government explains its <a href="https://ised-isde.canada.ca/site/office-consumer-affairs/en/connected-consumer/subpages/notices-canadian-internet-subscribers" target="_blank" rel="noopener">notice and notice rules for copyright</a>.</p>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

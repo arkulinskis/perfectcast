@@ -11,12 +11,13 @@
           <div><span class="ui-badge brand" anvil:dom-node="role"></span><h1 anvil:dom-node="title"></h1>
             <div class="muted">in <a anvil:dom-node="book_link" href="#books"></a><span anvil:dom-node="blurb"></span></div></div>
         </div>
+        <p class="ui-note">Prefer not to use anybody's picture? <a anvil:dom-node="mood_link" href="#books">Cast a mood</a> instead: a coat, the weather, a light.</p>
         <datalist id="ce-names" anvil:dom-node="names"></datalist>
         <div class="ce-grid">
           <div>
             <div class="ui-card ce-card">
               <h3>Your stars <span class="small muted" anvil:dom-node="count"></span></h3>
-              <p class="muted small ce-help">The first one is your lead. Add a photo of each from your own camera roll (we keep a small copy).</p>
+              <p class="muted small ce-help">The first one is your lead. A name is all it takes. A picture is optional: one you made yourself, or one you have a licence for.</p>
               <div class="ce-slots"><anvil-component type="RepeatingPanel" name="slots_panel" prop:item_template="PerfectCast.Items.Slot" prop:role='["contents"]'></anvil-component></div>
               <anvil-component type="Button" name="add_button" prop:text="Add a star" prop:role='["btn", "btn-block", "ic-plus", "ce-add"]'></anvil-component>
               <div class="ce-favs" anvil:dom-node="favs"><span class="small muted"><b>Fans' favourites</b>: tap to add (with your own photo)</span>
@@ -40,6 +41,10 @@
             <h2 class="ce-preview-h">Preview</h2>
             <anvil-component type="PerfectCast.Components.Collage" name="preview" prop:big="true"></anvil-component>
             <p class="cap" anvil:dom-node="cap_preview"></p>
+            <div class="pcx-again" anvil:dom-node="again" hidden>
+              <label class="ui-check"><input type="radio" name="pcx-again" value="fix" checked anvil:dom-node="again_fix"><span>Change this collage</span></label>
+              <label class="ui-check"><input type="radio" name="pcx-again" value="new" anvil:dom-node="again_new"><span>Cast again after chapter <input type="number" min="1" max="999" inputmode="numeric" anvil:dom-node="again_chapter" aria-label="The chapter you have read"><br><small class="muted">The older one stays, marked with the chapter. Only the new one counts.</small></span></label>
+            </div>
             <div class="ce-save">
               <anvil-component type="Button" name="save_button" prop:text="Publish my collage" prop:role='["btn", "btn-primary", "btn-lg", "btn-block", "ic-heart"]'></anvil-component>
               <a class="ui-btn block" anvil:dom-node="second_link" href="#books"></a>

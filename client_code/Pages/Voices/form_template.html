@@ -1,0 +1,45 @@
+<anvil-form layout="PerfectCast.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="pc-page">
+      <div class="ui-wrap" anvil:dom-node="missing" hidden>
+        <div class="ui-empty"><i class="ic ic-info"></i><h2>This page didn't load</h2><p anvil:dom-node="missing_text"></p>
+          <a class="ui-btn" href="#books"><i class="ic ic-book"></i>Back to the books</a></div>
+      </div>
+      <div class="ui-wrap" anvil:dom-node="main">
+        <div class="pcx-voices">
+          <div>
+            <p class="cs-title"><a class="for" anvil:dom-node="back" href="#books"></a></p>
+            <h1 anvil:dom-node="title"></h1>
+            <p class="cs-cap" anvil:dom-node="fans"></p>
+            <h2 class="pcx-h">Read by fans</h2>
+            <anvil-component type="RepeatingPanel" name="voices_panel" prop:item_template="PerfectCast.Items.VoiceLine" prop:role='["contents"]'></anvil-component>
+            <p class="muted" anvil:dom-node="none" hidden>Nobody has read a line for them yet.</p>
+          </div>
+          <section class="pcx-rec" aria-label="Record a line">
+            <h2>Read a line yourself</h2>
+            <p class="muted small">Your own voice, up to <span anvil:dom-node="max"></span> seconds. No imitations of a real actor, no computer voices, no lines from the book: use one of ours or write your own.</p>
+            <label class="ui-field"><span>The line</span><anvil-component type="DropDown" name="line_box"></anvil-component></label>
+            <label class="ui-field" anvil:dom-node="own_field" hidden><span>Your own words</span><anvil-component type="TextBox" name="own_box"></anvil-component></label>
+            <p class="pcx-say" anvil:dom-node="say"></p>
+            <details class="pcx-more"><summary>How would you describe it? <span class="muted">optional</span></summary>
+              <anvil-component type="PerfectCast.Components.Picker" name="accent_pick"></anvil-component>
+              <anvil-component type="PerfectCast.Components.Picker" name="pitch_pick"></anvil-component>
+              <anvil-component type="PerfectCast.Components.Picker" name="tone_pick"></anvil-component>
+            </details>
+            <div class="ui-row">
+              <anvil-component type="Button" name="rec_button" prop:text="Start recording" prop:role='["btn", "btn-primary", "ic-volume"]'></anvil-component>
+              <anvil-component type="Button" name="hear_button" prop:text="Listen" prop:role='["btn", "ic-eye"]' prop:visible="false"></anvil-component>
+            </div>
+            <p class="small" anvil:dom-node="status" role="status"></p>
+            <div anvil:dom-node="send" hidden>
+              <anvil-component type="CheckBox" name="own_tick" prop:text="This is my own voice, and I'm not imitating a real person."></anvil-component>
+              <anvil-component type="CheckBox" name="adult_tick" prop:text="I'm 18 or older."></anvil-component>
+              <p class="small muted">A moderator listens before anyone else can hear it. You can delete it whenever you like, and then it's erased.</p>
+              <anvil-component type="Button" name="send_button" prop:text="Send my reading" prop:role='["btn", "btn-primary", "ic-check"]'></anvil-component>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

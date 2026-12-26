@@ -1,0 +1,17 @@
+---
+custom_component: true
+properties:
+  - name: look
+    type: object
+    default_binding_prop: true
+    description: "a mood from the server: {coat, weather, light, weapon, face ...}"
+  - name: alt
+    type: string
+    description: The scene in words, for screen readers
+toolbox_item:
+  title: Mood scene (drawing)
+  group: PerfectCast
+help_text: |
+  A drawn scene: a hooded figure, or the drawn face, in the chosen weather and light. Never a photo.
+---
+<div class="pcx-look-host" anvil:dom-node="art"></div>

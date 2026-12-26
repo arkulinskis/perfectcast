@@ -14,7 +14,6 @@
             <a class="book" anvil:dom-node="book_link" href="#books"></a> <span class="muted" anvil:dom-node="author"></span>
             <p anvil:dom-node="blurb"></p>
           </div>
-          <anvil-component type="Button" name="cast_button" prop:text="Cast" prop:role='["btn", "btn-primary", "btn-lg", "ic-sparkle"]'></anvil-component>
         </div>
         <nav class="pc-scroll cp-sibs" aria-label="Other characters" tabindex="0"><anvil-component type="RepeatingPanel" name="sibs_panel" prop:item_template="PerfectCast.Items.LinkChip" prop:role='["contents"]'></anvil-component></nav>
         <section class="cp-studio" anvil:dom-node="studio" hidden aria-label="Studio cast and fans' pick">
@@ -25,17 +24,48 @@
           </div>
           <span class="ui-badge" anvil:dom-node="verdict"></span>
         </section>
+        <section class="pcx-build pcx-char">
+          <div class="pcx-build-stage"><anvil-component type="PerfectCast.Components.Stage" name="stage"></anvil-component></div>
+          <div class="pcx-build-side">
+            <h2 anvil:dom-node="mood_h"></h2>
+            <p class="cs-cap pcx-plain" anvil:dom-node="mood_line"></p>
+            <div class="pcx-shares" anvil:dom-node="shares"></div>
+            <div class="pcx-publish">
+              <anvil-component type="Button" name="cast_button" prop:text="Cast" prop:role='["btn", "btn-primary", "btn-lg", "ic-sparkle"]'></anvil-component>
+              <anvil-component type="Button" name="actor_button" prop:text="Name an actor" prop:role='["btn"]'></anvil-component>
+            </div>
+            <p class="pcx-voiceline"><i class="ic ic-volume" aria-hidden="true"></i><a anvil:dom-node="voices" href="#books"></a></p>
+          </div>
+        </section>
+        <section class="pc-section pcx-authorcast" anvil:dom-node="author_box" hidden>
+          <div class="pcx-mood-pic"><anvil-component type="PerfectCast.Components.Look" name="author_look"></anvil-component></div>
+          <div><h2>How the author pictures them</h2>
+            <p class="cs-cap" anvil:dom-node="author_words"></p>
+            <p><a anvil:dom-node="author_name" href="#books"></a> <span class="ui-badge good"><i class="ic ic-check" aria-hidden="true"></i>Author</span> <span class="small muted" anvil:dom-node="author_note"></span></p></div>
+        </section>
+        <section class="pc-section" anvil:dom-node="moods" hidden>
+          <div class="pc-section-head"><h2 anvil:dom-node="moods_h"></h2></div>
+          <div class="pcx-moods"><anvil-component type="RepeatingPanel" name="moods_panel" prop:item_template="PerfectCast.Items.MoodCard" prop:role='["contents"]'></anvil-component></div>
+        </section>
+        <section class="pc-section">
+          <h2>How the fans' choice changed</h2>
+          <div class="ui-seg pcx-what" role="group" aria-label="Show the votes for" anvil:dom-node="what">
+            <button type="button" data-w="coat">Coat</button><button type="button" data-w="weather">Weather</button><button type="button" data-w="light">Light</button><button type="button" data-w="weapon">Hand</button><button type="button" data-w="stars">Actors</button>
+          </div>
+          <div class="pcx-chart" anvil:dom-node="chart"></div>
+          <p class="muted" anvil:dom-node="chart_note" role="status"></p>
+        </section>
         <section class="cp-pick">
           <div>
-            <h2 class="cp-pick-h">The fans' pick</h2>
+            <h2 class="cp-pick-h">The actors fans name</h2>
             <div class="cp-podium" anvil:dom-node="podium"><anvil-component type="RepeatingPanel" name="podium_panel" prop:item_template="PerfectCast.Items.PodiumStep" prop:role='["contents"]'></anvil-component></div>
-            <div class="cp-empty-pick" anvil:dom-node="no_pick" hidden><h3>No fans' pick yet</h3><p class="muted">Be the first to cast this character, and your stars lead the vote.</p></div>
+            <div class="cp-empty-pick" anvil:dom-node="no_pick" hidden><h3>No fans' pick yet</h3><p class="muted">Nobody has named an actor. A mood is fine too.</p></div>
           </div>
           <div>
             <h3 class="cp-votes-h">Every vote</h3>
             <div class="cp-bars"><anvil-component type="RepeatingPanel" name="bars_panel" prop:item_template="PerfectCast.Items.VoteBar" prop:role='["contents"]'></anvil-component></div>
             <p class="muted" anvil:dom-node="no_votes" hidden>No votes yet.</p>
-            <p class="small muted cp-note">One vote per collage for every star in it.</p>
+            <p class="small muted cp-note">One vote per collage for every star in it. Moods are counted apart.</p>
           </div>
         </section>
         <section class="pc-section">

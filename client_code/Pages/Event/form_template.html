@@ -1,0 +1,40 @@
+<anvil-form layout="PerfectCast.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="pc-page">
+      <div class="ui-wrap" anvil:dom-node="missing" hidden>
+        <div class="ui-empty"><i class="ic ic-info"></i><h2>This page didn't load</h2><p anvil:dom-node="missing_text"></p>
+          <a class="ui-btn" href="#books"><i class="ic ic-book"></i>Back to the books</a></div>
+      </div>
+      <div class="ui-wrap pcx-event" anvil:dom-node="main">
+        <header class="pcx-event-head">
+          <a anvil:dom-node="cover_link" href="#books"><anvil-component type="PerfectCast.Components.Cover" name="cover"></anvil-component></a>
+          <div>
+            <h1 anvil:dom-node="title"></h1>
+            <p><span anvil:dom-node="by"></span> <span class="muted small" anvil:dom-node="unchecked"></span></p>
+            <p class="pcx-event-intro" anvil:dom-node="intro"></p>
+            <p class="pcx-event-when"><i class="ic ic-clock" aria-hidden="true"></i><span><b anvil:dom-node="when"></b><br><span class="muted small" anvil:dom-node="zone"></span></span></p>
+            <p class="small" anvil:dom-node="link_line" hidden></p>
+          </div>
+        </header>
+        <div anvil:dom-node="ballot"></div>
+        <div class="pcx-publish" anvil:dom-node="send_bar">
+          <anvil-component type="Button" name="send_button" prop:text="Send my votes" prop:role='["btn", "btn-primary", "btn-lg", "ic-heart"]'></anvil-component>
+          <span class="small muted" anvil:dom-node="send_note" role="status"></span>
+        </div>
+        <p class="muted small" anvil:dom-node="count"></p>
+        <div class="ui-row pcx-event-tools">
+          <anvil-component type="Button" name="share_button" prop:text="Share this link" prop:role='["btn", "ic-share"]'></anvil-component>
+          <anvil-component type="Button" name="picture_button" prop:text="Save the result as a picture" prop:role='["btn", "ic-download"]'></anvil-component>
+          <a class="ui-btn" anvil:dom-node="book_link" href="#books"><i class="ic ic-book"></i>The book</a>
+          <anvil-component type="Button" name="close_button" prop:text="Close the vote now" prop:role='["btn", "ic-lock"]'></anvil-component>
+          <anvil-component type="Button" name="delete_button" prop:text="Delete the event" prop:role='["btn", "btn-danger", "ic-trash"]'></anvil-component>
+          <anvil-component type="Button" name="report_button" prop:text="Report" prop:role='["btn", "btn-ghost", "ic-flag"]'></anvil-component>
+        </div>
+        <details class="pcx-more"><summary>How we keep it fair</summary>
+          <p>One vote per account and question. You can change it until the vote closes. You see the count of a question once you've voted on it, so nobody is nudged. The closing time is checked on our side, not in your browser. When it's over, everyone sees the result, and how many votes came from accounts made while it was open.</p>
+          <p>The person who opened this vote typed their own name. PerfectCast doesn't check it and doesn't speak for them. Neither the author nor the publisher takes part unless the page says so with the Author mark.</p>
+        </details>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>
