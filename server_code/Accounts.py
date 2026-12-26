@@ -15,14 +15,14 @@ ADMIN_EMAILS = AdminAccess.ADMIN_EMAILS  # from the App Secret `admin_emails`
 def me_dict(user):
     if user is None:
         return None
-    return {"id": user.get_id(), "email": user["email"], "name": C.name_of(user), "bio": user["bio"] or "",
+    return {"id": user.get_id(), "email": user["email"], "name": C.name_of(user), "named": bool(user["display_name"]), "bio": user["bio"] or "",
             "is_admin": C.is_admin(user), "joined": C.iso(user["signed_up"])}
 
 
 @anvil.server.callable
 def get_me():
     """The signed-in user (or None). Called when the app starts and after signing in."""
-    user = anvil.users.get_user()
+    user = C.me()
     if user is None:
         return None
     changes: dict = {}
@@ -42,6 +42,8 @@ def update_profile(name):
     name = C.text(name, 60)
     if len(name) < 2:
         return C.fail("Please use at least 2 characters for your name.")
+    if "@" in name:
+        return C.fail("Everyone sees this name, so please don't use an email address.")
     user["display_name"] = name
     return C.ok(me=me_dict(user))
 

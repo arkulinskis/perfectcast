@@ -80,7 +80,7 @@ me = call("get_me")
 assert me["name"] == "Ana" and me["is_admin"] is False
 assert ana["last_seen"] is not None
 as_user(bob)
-assert call("get_me")["name"] == "Bob", "a name comes from the email when none is set"
+assert call("get_me")["name"] == "A fan", "a name is never built from the email address"
 bad(call("update_profile", " x "))
 assert ok(call("update_profile", "  Bob   Stone "))["me"]["name"] == "Bob Stone"
 
@@ -377,6 +377,166 @@ k = ok(call("save_casting", lead["key"], "", "hero", "rose", [{"name": "A Star"}
 ok(call("delete_casting", k))
 assert T.castings.get(key=k) is None
 
+# ---------------------------------------------------------------------------------- New Dawn: moods, shields, versions, events, voices, kindness
+import base64  # noqa: E402
+SECRET = "The bridge falls and Zanthe lives"
+cat, dan, eve = person("cat@example.com", "Cat"), person("dan@example.com"), person("eve@example.com", "Eve")
+book2 = T.books.search(is_demo=True, status="live")[0]
+ch2 = T.characters.search(book=book2, status="live")[0]
+as_user(None)
+b0 = ok(call("get_mood_builder", ch2["key"]))
+assert b0["mine"] is None and b0["fans"]["n"] >= 3 and denied("save_mood", ch2["key"], {}, "")
+as_user(cat)
+k1 = ok(call("save_mood", ch2["key"], {"coat": "fur", "weather": "rain", "light": "moon", "weapon": "bow", "face": {"skin": "4", "evil": 1}, "colours": ["wine", "nope"]}, "Her wings are huge"))["key"]
+look = ok(call("get_look", k1))["mood"]
+assert look["look"]["face"]["skin"] == "4" and "evil" not in look["look"]["face"] and look["look"]["colours"] == ["wine"]
+before = call("get_character", ch2["key"])
+r = ok(call("save_mood", ch2["key"], {"coat": "silk"}, SECRET, 20))
+assert r["key"] == k1 and len(T.moods.search(user=cat, character=ch2)) == 1
+after = call("get_character", ch2["key"])
+assert after["mood"]["n"] == before["mood"]["n"], "one vote per person, the newest"
+assert after["consensus"] == before["consensus"], "a mood never touches the actors' votes"
+assert ok(call("get_look", k1))["mood"]["versions"][0]["chapter"] == 20
+bad(call("save_mood", ch2["key"], {}, "", 12), "an earlier chapter")
+for who, hidden in ((None, True), (dan, True), (admin, True), (cat, False)):
+    as_user(who)
+    assert (SECRET not in json.dumps([call("get_look", k1), call("get_character", ch2["key"]), call("get_fan", cat.get_id())])) is hidden, who and who["email"]
+as_user(dan)
+assert call("get_look", k1)["mood"]["words_hidden"] == "chapter"
+ok(call("set_reading", book2["key"], 21))
+assert SECRET in json.dumps(call("get_look", k1))
+assert "@" not in json.dumps(call("get_look", k1)) and call("get_me")["name"] == "A fan"
+ok(call("set_reading", book2["key"], 3))
+bad(call("set_reading", book2["key"], 5000))
+
+# a collage, again after chapter 9; its comments behind shields
+as_user(cat)
+ck = ok(call("save_casting", ch2["key"], "First idea", "hero", "rose", [{"name": "Early Star", "note": "that laugh"}]))["key"]
+ok(call("save_casting", ch2["key"], SECRET, "grid", "rose", [{"name": "Late Star"}], 9))
+got = ok(call("get_cast", ck))
+assert [p["name"] for p in got["cast"]["picks"]] == ["Late Star"] and got["versions"][0]["picks"][0]["name"] == "Early Star" and got["versions"][0]["chapter"] == 9
+assert not [x for x in call("get_character", ch2["key"])["consensus"] if x["name"] == "Early Star"]
+as_user(eve)
+c1 = ok(call("add_comment", ck, SECRET + " one", True, 30))["comment"]
+c2 = ok(call("add_comment", ck, SECRET + " two", True))["comment"]
+for who in (None, dan, admin, cat):
+    as_user(who)
+    assert SECRET not in json.dumps([call("get_cast", ck)["comments"], bad(call("reveal_comment", c1["id"]))]), "hidden on the server"
+    assert ok(call("reveal_comment", c2["id"]))["body"].endswith("two")
+eve["enabled"] = False
+as_user(eve)
+assert SECRET not in json.dumps(call("get_cast", ck)["comments"]) and denied("add_comment", ck, "hello there"), "a blocked member is a visitor"
+eve["enabled"] = True
+as_user(dan)
+ok(call("set_reading", book2["key"], 30))
+assert SECRET + " one" in json.dumps(call("get_cast", ck)["comments"])
+assert "chapter\": 30" in json.dumps(call("set_reading", book2["key"], 30)) and "reading" not in json.dumps(call("get_fan", dan.get_id()))
+
+# kindness: stopped, asked, posted by a moderator with its shield, logged
+r = bad(call("add_comment", ck, "Late Star is too old for this"))
+assert r["kind"]["topic"] == "age"
+ok(call("add_comment", ck, "He has a slim chance, and her wings are huge"))
+bad(call("save_casting", ch2["key"], "She is way too fat", "hero", "rose", [{"name": "Some Star"}]))
+ok(call("ask_moderator", "comment", ck, "Late Star is too old for this", False, 40))
+assert denied("admin_moderation")
+as_user(admin)
+q = [x for x in ok(call("admin_moderation"))["items"] if x["type"] == "text"]
+ok(call("mod_decide", "text", q[0]["id"], "yes"))
+ok(call("mod_decide", "text", q[0]["id"], "yes"))
+posted = T.comments.search(body="Late Star is too old for this")
+assert len(posted) == 1 and posted[0]["chapter"] == 40 and call("admin_moderation")["log"][0]["action"] == "text_posted"
+
+# events: one vote per account, counts only after voting, closed means closed
+as_user(cat)
+ends = (now + dt.timedelta(days=2)).isoformat()
+ballot = [{"character": ch2["key"], "kind": "stars", "options": [{"label": "One Star"}, {"label": "Two Star"}, {"label": "one star"}]}]
+bad(call("create_event", book2["key"], {"creator": "Cat reads", "title": "Who is it?", "link": "http://x.com", "closes": ends, "ballot": ballot}))
+for link in ("https://a@b.com/x", "javascript:alert(1)", "https://localhost/x", "https://1.2.3.4/x", "https://x.com:99/"):
+    bad(call("create_event", book2["key"], {"creator": "Cat reads", "title": "Who is it?", "link": link, "closes": ends, "ballot": ballot}), link)
+bad(call("create_event", book2["key"], {"creator": "cat@example.com", "title": "Who is it?", "closes": ends, "ballot": ballot}))
+ek = ok(call("create_event", book2["key"], {"creator": "Cat reads", "title": "Who is it?", "link": "https://example.com/me", "closes": ends, "ballot": ballot}))["key"]
+as_user(None)
+ev = ok(call("get_event", ek))
+assert len(ev["questions"][0]["options"]) == 2 and ev["questions"][0]["options"][0]["votes"] is None and denied("vote_event", ek, {"q1": "a"})
+as_user(dan)
+ok(call("vote_event", ek, {"q1": "a"})); ok(call("vote_event", ek, {"q1": "b"}))
+bad(call("vote_event", ek, {"q1": "z"}))
+assert [o["votes"] for o in ok(call("get_event", ek))["questions"][0]["options"]] == [0, 1] and len(T.event_votes.search(user=dan)) == 1
+ok(call("report", "event", ek, "link"))
+as_user(eve)
+bad(call("close_event", ek))
+ok(call("report", "event", ek, "link"))
+assert ok(call("get_event", ek))["event"]["link"] == "" and call("get_event", ek)["event"]["link_paused"]
+as_user(admin)
+rep = [x for x in call("admin_moderation")["items"] if x["type"] == "report"]
+ok(call("mod_decide", "report", rep[0]["id"], "ok"))
+assert ok(call("get_event", ek))["event"]["link"] == "https://example.com/me"
+as_user(cat)
+ok(call("close_event", ek))
+as_user(eve)
+bad(call("vote_event", ek, {"q1": "a"}))
+assert ok(call("get_event", ek))["questions"][0]["options"][1]["wins"]
+
+# voices: consent, waiting, one vote, really gone when deleted
+sound = "data:audio/webm;codecs=opus;base64," + base64.b64encode(b"\x1a\x45\xdf\xa3" + b"x" * 900).decode()
+as_user(cat)
+bad(call("add_recording", ch2["key"], sound, 4, "You may keep the crown.", {}, True, False))
+bad(call("add_recording", ch2["key"], sound.replace("Gk", "AA", 1), 4, "You may keep the crown.", {}, True, True))
+vk = ok(call("add_recording", ch2["key"], sound, 4, "You may keep the crown.", {"pitch": "low"}, True, True))["key"]
+as_user(dan)
+bad(call("voice_audio", vk)); bad(call("vote_voice", vk))
+assert not call("get_voices", ch2["key"])["readings"]
+as_user(admin)
+ok(call("mod_decide", "voice", vk, "yes"))
+as_user(None)
+assert ok(call("voice_audio", vk))["sound"].startswith("data:audio/webm")
+as_user(dan)
+assert ok(call("vote_voice", vk))["voted"] and call("get_voices", ch2["key"])["readings"][0]["votes"] == 1
+as_user(cat)
+bad(call("vote_voice", vk)); ok(call("delete_recording", vk)); bad(call("voice_audio", vk))
+assert not T.voice_votes.search()
+
+# pictures: today and rights-safe; takedowns; authors; shops
+png = "data:image/png;base64," + base64.b64encode(b"\x89PNG\r\n\x1a\n" + b"0" * 60).decode()
+ok(call("upload_photo", png, png, "As today"))
+as_user(admin)
+ok(call("admin_set_photo_mode", "safe"))
+as_user(cat)
+bad(call("upload_photo", png, png, "No source")); bad(call("upload_photo", png, png, "x", "portrait", {"kind": "licensed", "confirmed": True}))
+ph = ok(call("upload_photo", png, png, "x", "portrait", {"kind": "licensed", "confirmed": True, "source": "A. Painter", "licence": "CC BY 4.0"}))["photo"]
+ok(call("save_casting", ch2["key"], "", "hero", "rose", [{"name": "Drawn One", "photo": ph["key"]}]))
+assert "CC BY 4.0" in call("get_cast", ck)["cast"]["picks"][0]["credit"]
+as_user(None)
+bad(call("request_takedown", "photo", "https://x/#cast/" + ck, "maker", "Ann", "ann@example.com", "That is my painting.", False))
+tk = ok(call("request_takedown", "photo", "https://x/#cast/" + ck, "maker", "Ann", "ann@example.com", "That is my painting.", True))["key"]
+as_user(admin)
+ok(call("mod_decide", "takedown", tk, "photos"))
+as_user(None)
+st = ok(call("takedown_status", tk))
+assert st["status"] == "done" and "ann@" not in json.dumps(st) and call("get_cast", ck)["cast"]["picks"][0]["photo"] is None
+as_user(admin)
+ik = ok(call("admin_invite_author", book2["key"], "Ann Author"))["invite"]["key"]
+bad(call("admin_author_mark", ik, "verify"))
+n = call("get_character", ch2["key"])["mood"]["n"]
+as_user(cat)
+ok(call("accept_invite", ik)); assert not call("get_look", k1)["mood"]["author"]
+as_user(eve)
+bad(call("accept_invite", ik))
+as_user(admin)
+ok(call("admin_author_mark", ik, "verify"))
+got = call("get_character", ch2["key"])
+assert got["mood"]["n"] == n - 1 and call("get_look", k1)["mood"]["author"]
+bad(call("admin_save_shops", True, [])); bad(call("admin_save_shops", True, [{"name": "Shop", "url": "http://shop.com/{q}"}]))
+ok(call("admin_save_shops", True, [{"name": "Shop", "url": "https://shop.com/s?q={q}&tag=me", "paid": True, "country": "CA"}]))
+real = T.books.add_row(key="realbook01", title="Ash & Bone", author="N. Body", status="live", is_demo=False, created=now, tropes=[])
+as_user(None)
+assert call("get_book", "realbook01")["shops"]["links"][0]["url"] == "https://shop.com/s?q=Ash+%26+Bone+N.+Body&tag=me" and call("get_book", book2["key"])["shops"] is None
+h = ok(call("get_history", ch2["key"], "coat"))
+assert h["ready"] and len(h["series"]) >= 1 and h["points"][-1]["votes"] == h["votes"]
+as_user(admin)
+ok(call("admin_delete_book", book2["key"]))
+assert not T.moods.search(character=ch2) and not T.events.search(book=book2)
+
 # ---------------------------------------------------------------------------------- Privacy & Terms
 if "legal_server" in M:
     as_user(ana)
@@ -388,7 +548,8 @@ if "legal_server" in M:
 # ---------------------------------------------------------------------------------- every callable is covered by a permission check
 # A callable that changes data without require_user / a C.require_* check is a security hole. List the public ones here.
 PUBLIC = {"log_client_error", "session_ping", "get_me", "submit_feedback", "legal_state", "legal_accept", "get_shelf", "get_book", "get_character",
-          "list_stars", "get_star", "get_fan", "get_cast", "get_duel"}
+          "list_stars", "get_star", "get_fan", "get_cast", "get_duel", "get_mood_builder", "get_look", "get_history", "get_event", "get_voices",
+          "voice_audio", "reveal_comment", "get_rules", "request_takedown", "takedown_status", "get_invite"}
 for name, (f, need) in sorted(anvil.server.CALLABLES.items()):
     if name in PUBLIC:
         continue

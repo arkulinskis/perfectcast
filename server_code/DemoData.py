@@ -12,10 +12,11 @@ import datetime as dt
 import random
 
 import anvil
+import anvil.tables as tables
 from anvil.tables import app_tables
 
 from . import common as C
-from . import DemoArt
+from . import DemoArt, DemoNew
 
 DEMO_USERS = [
     ("Wren Talbot", "wren.demo@example.com", "Professional fan-caster, amateur dragon. I cast villains first."),
@@ -127,7 +128,7 @@ COMMENTS = [
     "OK but the second pick is PERFECT.", "I didn't know I needed this until now.",
     "Respectfully disagree with the lead, but the collage is gorgeous.", "The polaroid layout!!",
     "Adding this to my vision board.", "I'd watch this movie tomorrow.", "Someone send this to the producers.",
-    "You saw into my soul with this one.", "Close, but I see them as younger.", "The note about the eyes is so true.",
+    "You saw into my soul with this one.", "Close, but I hear a drier voice.", "The note about the eyes is so true.",
 ]
 LAYOUTS = ["hero", "polaroid", "grid", "hero", "strip", "polaroid"]
 TONES = ["rose", "violet", "crimson", "midnight"]
@@ -141,9 +142,24 @@ def state():
 
 
 def ensure_loaded():
-    """Call from the app's main data callables: loads the demo once, unless an admin removed it."""
+    """Call from the app's main data callables: loads the demo once, unless an admin removed it. An app that already has
+    the older demo gets the New Dawn examples added (its rows stay as they are)."""
     if state() == "never":
+        _first_load()
+    elif state() == "loaded" and C.opt_table("moods") is not None and C.get_setting("demo_nd") is None:
+        _later_examples()
+
+
+@tables.in_transaction
+def _first_load():
+    if state() == "never":  # two first visitors at once: the second one finds it done
         load()
+
+
+@tables.in_transaction
+def _later_examples():
+    if C.get_setting("demo_nd") is None:
+        DemoNew.load()
 
 
 def _svg(owner, svg, label, kind, created):
@@ -225,6 +241,7 @@ def load():
         app_tables.reports.add_row(user=fans[5], casting=x["casting"], comment=x, reason="rude",
                                    note="Feels a bit mean? (demo report)", status="open", created=now - dt.timedelta(hours=2),
                                    is_demo=True)
+    DemoNew.load()
     C.set_setting("demo", "loaded")
     return counts()
 
@@ -265,10 +282,13 @@ def _extras(rnd, fans, castings, now):
 
 
 def remove(remember=True):
-    from . import Casting  # imported here: Casting -> Shelf -> DemoData would be circular at load time
+    from . import Casting, Moderation  # imported here: Casting -> Shelf -> DemoData would be circular at load time
     for ch in app_tables.characters.search(is_demo=True):
         for c in app_tables.castings.search(character=ch):
             Casting.delete_casting_row(c)  # members' collages of demo characters go with them
+        Moderation.delete_character(ch)
+    for b in app_tables.books.search(is_demo=True):
+        Moderation.delete_book(b)
     duels = C.opt_table("duels")
     if duels is not None:
         for r in duels.search(is_demo=True):

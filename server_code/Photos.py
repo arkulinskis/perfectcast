@@ -21,6 +21,27 @@ MAX_FULL = {"portrait": 220 * 1024, "cover": 320 * 1024}
 MAX_THUMB = 48 * 1024
 QUOTA = 60          # photos per member (admins: no limit)
 KINDS = ("portrait", "cover")
+MODES = ("today", "safe")  # new uploads: as before, or only the member's own and licensed pictures (Rights.py)
+
+
+def mode():
+    m = C.get_setting("photo_mode")
+    return m if m in MODES else "today"
+
+
+def _source(rights):
+    """What the uploader says about a picture -> (column values, problem). In "safe" mode an answer is required."""
+    rights = rights if isinstance(rights, dict) else {}
+    kind, source, licence = rights.get("kind"), C.text(rights.get("source"), 160), C.text(rights.get("licence"), 80)
+    if kind == "own" and rights.get("confirmed") is True:
+        return {"source_kind": "own", "source": "", "licence": ""}, None
+    if kind == "licensed" and rights.get("confirmed") is True:
+        if len(source) < 3 or len(licence) < 2:
+            return None, "Who made the picture (or where is it from), and under which licence may it be used?"
+        return {"source_kind": "licensed", "source": source, "licence": licence}, None
+    if mode() == "safe":
+        return None, "New pictures have to be your own or licensed. Tick which one it is. No picture? A mood or a name works too."
+    return {}, None
 
 
 @anvil.server.http_endpoint("/photo")
@@ -68,7 +89,8 @@ def quota(user):
 
 def photo_dict(p, uses=None):
     return {"key": p["key"], "label": p["label"] or "", "kind": p["kind"] or "portrait", "size": int(p["size"] or 0),
-            "created": C.iso(p["created"]), "hidden": bool(p["hidden"]), "uses": uses or []}
+            "created": C.iso(p["created"]), "hidden": bool(p["hidden"]), "uses": uses or [],
+            "source": C.col(p, "source_kind", "")}
 
 
 def mine(user, key):
@@ -78,10 +100,14 @@ def mine(user, key):
 
 
 @anvil.server.callable(require_user=True)
-def upload_photo(full, thumb, label="", kind="portrait"):
-    """One cropped, shrunk picture. Returns its key (collages and covers refer to it)."""
+def upload_photo(full, thumb, label="", kind="portrait", rights=None):
+    """One cropped, shrunk picture. Returns its key (collages and covers refer to it).
+    rights = {kind: "own" | "licensed", source, licence, confirmed}: required in rights-safe mode (admins included)."""
     me = C.require_user()
     kind = kind if kind in KINDS else "portrait"
+    fields, problem = _source(rights)
+    if fields is None:
+        return C.fail(problem)
     if C.rate_limited("photo", 40, 3600):
         return C.fail("That's a lot of photos in one hour. Please take a short break.")
     if not C.is_admin(me) and used_count(me) >= QUOTA:
@@ -91,6 +117,9 @@ def upload_photo(full, thumb, label="", kind="portrait"):
         return C.fail("That picture is too big or isn't a JPEG, PNG or WebP. Try another one.")
     p = app_tables.photos.add_row(owner=me, key=C.token(20), image=img, thumb=th, label=C.text(label, 60), kind=kind,
                                   size=img.length + th.length, created=C.now(), hidden=False, is_demo=False)
+    if fields and not C.put(p, **fields):
+        p.delete()
+        return C.fail(C.SETTING_UP)
     return C.ok(photo=photo_dict(p), quota=quota(me))
 
 

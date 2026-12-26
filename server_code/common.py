@@ -11,7 +11,7 @@ import re
 
 import anvil.server
 import anvil.users
-from anvil.tables import app_tables
+from anvil.tables import TransactionConflict, app_tables
 
 
 def now():
@@ -50,11 +50,13 @@ def text(value, limit=200, multiline=False):
 
 
 def me():
-    return anvil.users.get_user()
+    """The signed-in member, or None. A blocked member (enabled = False) is treated as a visitor."""
+    u = anvil.users.get_user()
+    return None if u is not None and u["enabled"] is False else u
 
 
 def require_user():
-    u = anvil.users.get_user()
+    u = me()
     if u is None:
         raise anvil.server.PermissionDenied("Please sign in first.")
     return u
@@ -72,15 +74,19 @@ def require_admin():
 
 
 def name_of(user):
+    """The name other people see: only what the person typed. Never built from the email address."""
     if user is None:
         return "Someone"
-    return user["display_name"] or (user["email"] or "Someone").split("@")[0].capitalize()
+    name = (user["display_name"] or "").strip()
+    return name if name and "@" not in name else "A fan"
 
 
 def col(row, name, default=None):
     """A column that may not exist yet (added 2026-11-20; the live app keeps working until the schema is accepted)."""
     try:
         v = row[name]
+    except TransactionConflict:
+        raise  # somebody saved at the same moment: @in_transaction must see this and try again
     except Exception:
         return default
     return default if v is None else v
@@ -91,6 +97,8 @@ def put(row, **values):
     try:
         row.update(**values)
         return True
+    except TransactionConflict:
+        raise
     except Exception as e:  # missing column (type differs by runtime); print so a real write error is visible
         print("optional write %s failed: %r" % (sorted(values), e))
         return False
@@ -104,12 +112,37 @@ def opt_table(name):
         return None
 
 
+
+
+SETTING_UP = "This part of PerfectCast is still being set up. Please try again later."
+
+
+def row_by_key(table, key):
+    """The row with this random key (keys come from the browser), or None."""
+    if table is None or not isinstance(key, str) or not 6 <= len(key) <= 40:
+        return None
+    return table.get(key=key)
+
+
+def whole(value, low, high):
+    """An int between low and high, or None for anything else (numbers come from the browser)."""
+    if isinstance(value, bool) or value in (None, ""):
+        return None
+    try:
+        n = int(value)
+    except (TypeError, ValueError):
+        return None
+    return n if low <= n <= high else None
+
+
 def row_by_id(table, row_id):
     """get_by_id that returns None for a missing or malformed id (ids come from the browser)."""
     if not isinstance(row_id, str) or not row_id:
         return None
     try:
         return table.get_by_id(row_id)
+    except TransactionConflict:
+        raise
     except Exception:
         return None
 

@@ -9,7 +9,7 @@ import anvil.server
 from anvil.tables import app_tables
 
 from . import common as C
-from . import DemoData
+from . import DemoData, Reading
 
 ROLES = {"heroine": "Heroine", "hero": "Hero", "love": "Love interest", "villain": "Villain",
          "royal": "Royalty", "ally": "Ally", "side": "Supporting"}
@@ -27,6 +27,7 @@ def book_card(b, casts=0):
     return {"key": b["key"], "title": b["title"], "author": b["author"] or "", "series": b["series"] or "",
             "series_no": b["series_no"], "release": C.iso(b["release"]), "tropes": list(b["tropes"] or []),
             "spice": int(b["spice"] or 0), "cover": photo_key(b["cover"]), "casts": casts, "status": b["status"] or "live",
+            "demo": bool(b["is_demo"]),  # a fictional example book: the page says so
             "blurb": b["blurb"] or ""}
 
 
@@ -49,7 +50,19 @@ def picks_of(c):
 
 
 def pick_dict(pk):
-    return {"name": pk["star_name"], "star": pk["star_key"], "photo": photo_key(pk["photo"]), "note": pk["note"] or ""}
+    return {"name": pk["star_name"], "star": pk["star_key"], "photo": photo_key(pk["photo"]), "note": pk["note"] or "", "credit": credit(pk["photo"])}
+
+
+def credit(p):
+    """Where a picture comes from, as its uploader stated it ("" for pictures from before this was asked)."""
+    if p is None or p["hidden"]:
+        return ""
+    kind = C.col(p, "source_kind", "")
+    if kind == "own":
+        return "The fan's own picture"
+    if kind == "licensed":
+        return "Picture: %s. Licence: %s" % (C.col(p, "source", ""), C.col(p, "licence", ""))
+    return ""
 
 
 def visible(c):
@@ -75,18 +88,27 @@ def casting_card(c, me, hearted=None):
         hearted = hearted_ids(me)
     ch, b = c["character"], c["book"]
     mine = me is not None and c["user"] == me
-    return {"key": c["key"], "caption": c["caption"] or "", "layout": c["layout"] or "hero", "tone": c["tone"] or "rose",
+    chapter = int(C.col(c, "chapter", 0))
+    shield = Reading.hides(chapter, False, Reading.reached(me, b)) if chapter and not mine else ""  # words of a cast made after a chapter
+    picks = [pick_dict(p) for p in picks_of(c)]
+    if shield:
+        for p in picks:
+            p["note"] = ""
+    return {"key": c["key"], "caption": "" if shield else c["caption"] or "", "chapter": chapter, "shield": shield, "layout": c["layout"] or "hero", "tone": c["tone"] or "rose",
             "hearts": int(c["hearts"] or 0), "hearted": c.get_id() in hearted, "comments": comment_count(c),
             "created": C.iso(c["created"]), "updated": C.iso(c["updated"] or c["created"]),
             "user": C.user_ref(c["user"]), "character": char_ref(ch) if ch is not None else None,
             "book": {"key": b["key"], "title": b["title"], "cover": photo_key(b["cover"])} if b is not None else None,
-            "picks": [pick_dict(p) for p in picks_of(c)], "mine": mine, "hidden": bool(c["hidden"]),
+            "picks": picks, "mine": mine, "hidden": bool(c["hidden"]),
             "can_delete": mine or C.is_admin(me)}
 
 
 def consensus(ch, castings=None):
     """[{name, star, votes, pct, photo, hearts}] for one character, best first."""
     castings = castings if castings is not None else visible_castings(character=ch)
+    from . import Moods  # Moods imports this module
+    authors = Moods.author_ids(ch["book"])  # the author's own cast is shown apart, it isn't a fan vote
+    castings = [c for c in castings if c["user"] is None or c["user"].get_id() not in authors]
     ids = {c.get_id(): c for c in castings}
     tally = {}
     for pk in app_tables.picks.search(character=ch):
@@ -167,6 +189,7 @@ def get_shelf():
 
 @anvil.server.callable
 def get_book(key):
+    from . import Authors, Events, Moods, Shops
     me = C.me()
     b = app_tables.books.get(key=key) if isinstance(key, str) and key else None
     if not can_see_book(b, me):
@@ -183,15 +206,27 @@ def get_book(key):
         mine = [c for c in castings if c["character"] == ch]
         cons = consensus(ch, mine)
         top = cons[:3]
-        chars.append(dict(char_ref(ch), blurb=ch["blurb"] or "", casts=len(mine), top=top, official=official_of(ch, cons)))
+        fans = Moods.consensus(ch)
+        chars.append(dict(char_ref(ch), blurb=ch["blurb"] or "", casts=len(mine), top=top, official=official_of(ch, cons),
+                          mood={"n": fans["n"], "look": fans["look"], "line": fans["line"]}, author=Moods.author_card(ch, me)))
     recent = sorted(castings, key=lambda c: c["updated"] or c["created"], reverse=True)[:6]
     return C.ok(book=book_full(b, len(castings)), characters=chars, recent=[casting_card(c, me, hearted) for c in recent],
                 my=my, fans=len({c["user"].get_id() for c in castings if c["user"] is not None}),
-                can_edit=C.is_admin(me), roles=ROLES)
+                can_edit=C.is_admin(me), roles=ROLES, reading=Reading.state(me, b), my_moods=Moods.mine_in(b, me),
+                events=Events.of_book(b), author=Authors.of_book(b), shops=Shops.for_book(b, me), similar=similar_books(b))
+
+
+def similar_books(b, n=4):
+    """Books that share the most tropes (at least two), ours to browse."""
+    own = set(b["tropes"] or [])
+    rows = [(len(own & set(o["tropes"] or [])), o) for o in app_tables.books.search(status="live") if o != b]
+    rows = sorted([r for r in rows if r[0] >= 2], key=lambda r: (-r[0], r[1]["title"]))[:n]
+    return [dict(book_card(o), shared=sorted(own & set(o["tropes"] or []))) for _, o in rows]
 
 
 @anvil.server.callable
 def get_character(key, sort="loved"):
+    from . import Moods, Voices
     me = C.me()
     ch = app_tables.characters.get(key=key) if isinstance(key, str) and key else None
     if ch is None or not can_see_book(ch["book"], me) or ((ch["status"] or "live") != "live" and not C.is_admin(me)):
@@ -202,7 +237,10 @@ def get_character(key, sort="loved"):
     else:
         castings.sort(key=lambda c: (int(c["hearts"] or 0), c["updated"] or c["created"]), reverse=True)
     hearted = hearted_ids(me)
-    mine = app_tables.castings.get(user=me, character=ch) if me is not None else None
+    mine = next(iter(app_tables.castings.search(user=me, character=ch)), None) if me is not None else None
+    authors = Moods.author_ids(ch["book"])
+    moods = sorted(Moods.visible_moods(ch), key=lambda m: m["updated"], reverse=True)
+    my_mood = next((m for m in moods if me is not None and m["user"] == me), None)
     siblings = []
     for other in live_characters(ch["book"]):
         top = consensus(other)[:1]
@@ -211,7 +249,9 @@ def get_character(key, sort="loved"):
     cons = consensus(ch, castings)
     return C.ok(character=dict(char_ref(ch), blurb=ch["blurb"] or ""), book=book_card(ch["book"], 0),
                 consensus=cons[:8], official=official_of(ch, cons), duel_ready=len(castings) >= 2, castings=[casting_card(c, me, hearted) for c in castings[:60]],
-                total=len(castings), mine=mine["key"] if mine is not None else None, siblings=siblings)
+                total=len(castings), mine=mine["key"] if mine is not None else None, siblings=siblings,
+                mood=Moods.consensus(ch), moods=[Moods.card(m, me, authors) for m in moods[:12]], my_mood=my_mood["key"] if my_mood is not None else None,
+                author=Moods.author_card(ch, me), reading=Reading.state(me, ch["book"]), voices=Voices.summary(ch))
 
 
 def _star_tally():
@@ -303,7 +343,8 @@ def get_fan(user_id):
         for pk in app_tables.picks.search(casting=c):
             stars[pk["star_name"]] = stars.get(pk["star_name"], 0) + 1
     fav = sorted(stars.items(), key=lambda kv: -kv[1])[:5]
-    return C.ok(fan={"id": u.get_id(), "name": C.name_of(u), "bio": u["bio"] or "", "joined": C.iso(u["signed_up"]),
+    from . import Moods
+    return C.ok(moods=Moods.of_user(u, me), fan={"id": u.get_id(), "name": C.name_of(u), "bio": u["bio"] or "", "joined": C.iso(u["signed_up"]),
                      "me": me is not None and me == u}, castings=[casting_card(c, me, hearted) for c in castings],
                 hearts=int(sum(int(c["hearts"] or 0) for c in castings)),
                 books=len({c["book"].get_id() for c in castings if c["book"] is not None}),

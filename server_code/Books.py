@@ -11,7 +11,7 @@ from anvil.tables import app_tables
 import anvil.tables as tables
 
 from . import common as C
-from . import Casting, Photos, Shelf
+from . import Casting, Moderation, Photos, Shelf
 
 STATUSES = ("live", "pending", "rejected")
 MAX_CHARACTERS = 14
@@ -73,6 +73,7 @@ def delete_character_row(ch):
         Casting.delete_casting_row(c)
     for pk in app_tables.picks.search(character=ch):
         pk.delete()
+    Moderation.delete_character(ch)
     ch.delete()
 
 
@@ -201,6 +202,7 @@ def admin_delete_book(key):
         delete_character_row(ch)
     for c in app_tables.castings.search(book=b):
         Casting.delete_casting_row(c)
+    Moderation.delete_book(b)
     b.delete()
     return C.ok()
 
@@ -265,8 +267,9 @@ def _report(r, me):
 def admin_reports(status="open"):
     me = C.require_admin()
     rows = app_tables.reports.search(tables.order_by("created", ascending=False))
-    rows = [r for r in rows if status == "all" or r["status"] == status]
-    return {"reports": [_report(r, me) for r in rows[:100]], "open": len(app_tables.reports.search(status="open"))}
+    rows = [r for r in rows if r["casting"] is not None or r["comment"] is not None]  # moods, voices and events: the Moderate tab
+    return {"reports": [_report(r, me) for r in [r for r in rows if status == "all" or r["status"] == status][:100]],
+            "open": len([r for r in rows if r["status"] == "open"])}
 
 
 @anvil.server.callable(require_user=True)
@@ -283,6 +286,8 @@ def admin_resolve(report_id, action):
     same = [o for o in app_tables.reports.search(status="open") if (o["comment"] == x if x is not None else (o["comment"] is None and o["casting"] == c))]
     for o in same + [r]:
         o["status"] = "done"
+    Moderation.log("report_" + action, x["body"] if x is not None else "Collage of " + (c["character"]["name"] if c is not None and c["character"] is not None else "?"),
+                   Casting.REASONS.get(r["reason"], ""))
     if action == "hide":
         if x is not None:
             x["hidden"] = True

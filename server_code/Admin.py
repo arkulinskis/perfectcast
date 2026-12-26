@@ -5,13 +5,13 @@ from anvil.tables import app_tables
 import anvil.tables as tables
 
 from . import common as C
-from . import Books, DemoData, Feedback
+from . import Books, DemoData, Feedback, Moderation
 
 
 @anvil.server.callable(require_user=True)
 def admin_overview():
-    C.require_admin()
-    return {"users": len([u for u in app_tables.users.search() if not u["is_demo"]]),
+    me = C.require_admin()
+    return {"moderate": Moderation.count(me), "moods": len(C.opt_table("moods").search()) if C.opt_table("moods") is not None else 0, "users": len([u for u in app_tables.users.search() if not u["is_demo"]]),
             "admins": len(app_tables.users.search(is_admin=True)),
             "feedback_new": Feedback.new_count(),
             "books": len(app_tables.books.search(status="live")),
