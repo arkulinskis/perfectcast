@@ -196,7 +196,7 @@ class Admin(AdminTemplate):
 
     @handle("shop_save_button", "click")
     def shop_save_button_click(self, **event_args):
-        r = state.call("admin_save_shops", bool(self.shops_on.checked), [{k: x.get(k) for k in ("name", "url", "country", "paid")} for x in self._shop_list])
+        r = state.call("admin_save_shops", bool(self.shops_on.checked), [row.read() for row in pc.loose(self.shops_panel.get_components())])
         if r:
             state.toast("Saved. The shelf is %s." % ("on" if r["shops"]["on"] else "off"), "ok")
             self._shops()

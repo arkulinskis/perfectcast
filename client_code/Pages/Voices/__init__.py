@@ -110,6 +110,8 @@ class Voices(VoicesTemplate):
 
     @handle("send_button", "click")
     def send_button_click(self, **event_args):
+        if not self.take:
+            return
         self.send_button.enabled = False
         try:
             r = pc.ask("add_recording", self.key, self.take["sound"], self.take["seconds"], self._words(), self.voice, bool(self.own_tick.checked), bool(self.adult_tick.checked))

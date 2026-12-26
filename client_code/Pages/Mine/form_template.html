@@ -34,7 +34,7 @@
         <div class="pcx-moods"><anvil-component type="RepeatingPanel" name="moods_panel" prop:item_template="PerfectCast.Items.MoodCard" prop:role='["contents"]'></anvil-component></div>
         <p class="muted" anvil:dom-node="no_moods">Nothing yet. <a href="#mood">Cast a mood</a>: a coat, the weather, a light. No photo needed.</p>
       </section>
-      <section anvil:dom-node="waiting" hidden>
+      <section class="pcx-waiting" anvil:dom-node="waiting" hidden>
         <div class="pc-section-head"><h2>Finish the cast</h2><span class="muted small">Characters from books you've started</span></div>
         <div class="pc-scroll mn-wait" tabindex="0" aria-label="Characters still to cast"><anvil-component type="RepeatingPanel" name="wait_panel" prop:item_template="PerfectCast.Items.WaitCard" prop:role='["contents"]'></anvil-component></div>
       </section>

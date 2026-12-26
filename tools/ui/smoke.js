@@ -52,18 +52,20 @@
   }
   try {
     // ---- visitors
-    for (const h of ['#landing', '#books', '#stars', '#duel', '#books/Fae', '#books/all/hot', '#auth', '#auth/signup', '#auth/reset']) await visit(h);
+    for (const h of ['#landing', '#books', '#stars', '#duel', '#books/Fae', '#books/all/hot', '#mood', '#rules', '#rules/takedown', '#auth', '#auth/signup', '#auth/reset']) await visit(h);
     await visit('#books');
     const book = await href('.pc-books a.pc-book[href^="#book/"]', 'a book on the shelf');
     await visit(book);
-    const character = await href('.bp-char a.pic[href^="#character/"]', 'a character card');
+    const character = await href('.pcx-row h3 a[href^="#character/"]', 'a character card');
+    await visit(character);
+    for (const p of ['#mood/', '#voices/']) await visit(p + character.split('/')[1]);
     await visit(character);
     const cast = await href('.pc-cast a[href^="#cast/"]', 'a collage card');
     await visit(cast);
     const fan = await href('.cs-who a[href^="#fan/"]', 'the collage maker');
     const star = await href('.cs-star a[href^="#stars/"]', 'a star in the collage');
     await dialog(() => $('.cs-actions .pc-heart').click(), 'join (swoon as a visitor)');
-    for (const h of [fan, star, '#book/no-such-book', '#cast/no-such-collage', '#stars/nobody-at-all', '#fan/[1,2]']) await visit(h);
+    for (const h of [fan, star, '#book/no-such-book', '#look/none', '#event/none', '#author/none', '#rules/none', '#cast/no-such-collage', '#stars/nobody-at-all', '#fan/[1,2]']) await visit(h);
     window.UI_READY = false; location.hash = '#mine';  // members only: the sign-in page (the address follows)
     await until(() => window.UI_READY && location.hash === '#auth' && $('.au-card'), '#mine -> sign in', 30000);
     log.push('ok   #mine asks a visitor to sign in');
@@ -73,6 +75,7 @@
     await until(() => location.hash === '#mine' && window.UI_READY, 'signed up (back to #mine)', 60000);
     await sleep(500);
     for (const h of ['#books', '#mine', '#photos', '#profile', '#suggest', '#landing', '#duel', book, character, star, fan]) await visit(h);
+    await visit('#eventnew/' + book.split('/')[1]);
     const edit = '#castedit/' + character.split('/')[1];
     await visit(edit);
     await dialog(() => $('.ce-slot .ph').click(), 'choose a photo');
@@ -88,7 +91,7 @@
     await sleep(3500);
     if (location.hash !== '#books') await signUp('Local Admin', 'admin@example.com', pw);
     await until(() => location.hash === '#books' && window.UI_READY, 'signed in as admin', 60000);
-    for (const h of ['#admin', '#admin/books', '#admin/queue', '#admin/reports', '#admin/feedback', '#admin/users', '#admin/demo', book]) await visit(h);
+    for (const h of ['#admin', '#admin/books', '#admin/queue', '#admin/reports', '#admin/moderate', '#admin/authors', '#admin/shops', '#admin/feedback', '#admin/users', '#admin/demo', book]) await visit(h);
     await visit('#admin/books');
     await dialog(() => button('.ad-books', /^Edit$/).click(), 'edit a book');
     await signOut();

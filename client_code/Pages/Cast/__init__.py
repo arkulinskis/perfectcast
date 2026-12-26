@@ -67,7 +67,7 @@ class Cast(CastTemplate):
         pc.show(n["shield"], bool(c.get("shield")))
         n["shield"].textContent = "The words were written after chapter %d. Tell us below how far you've read to see them." % c["chapter"] if c.get("shield") else ""
         if any(x["shield"] == "chapter" for x in d["comments"]) or c.get("shield"):
-            n["place_box"].open = True
+            pc.loose(n["place_box"]).open = True
         pc.show(n["older"], bool(d.get("versions")))
         self.older_panel.items = d.get("versions") or []
         self._draw_comments()
@@ -137,11 +137,11 @@ class Cast(CastTemplate):
             return
         spoiler = bool(self.spoiler_box.checked)
         chapter = (self.dom_nodes["chapter"].value or None) if spoiler else None
-        self.post_button.enabled = False
+        self._busy(True)  # a second comment typed meanwhile would lose its words and its spoiler shield
         try:
             r = pc.ask("add_comment", self.key, body, spoiler, chapter)
         finally:
-            self.post_button.enabled = True
+            self._busy(False)
         if r and r.get("kind"):
             if not pc.stopped(r, body):
                 state.focus(self.comment_box)
@@ -157,6 +157,10 @@ class Cast(CastTemplate):
             self.dom_nodes["chapter"].value = ""
             self._shield()
             self._draw_comments()
+
+    def _busy(self, on):
+        self.post_button.enabled = self.comment_box.enabled = self.spoiler_box.enabled = not on
+        self.dom_nodes["chapter"].disabled = on
 
     @handle("spoiler_box", "change")
     def spoiler_box_change(self, **event_args):

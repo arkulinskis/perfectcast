@@ -30,12 +30,12 @@ class Mood(MoodTemplate):
             n["missing_text"].textContent = d.get("error") or "That character isn't here."
             return
         ch, mine, draft = d.get("character"), d.get("mine"), pc.kept("mood")
-        self.look, words = dict(START), ""
+        self.look, words = pc.loose(dict(START)), ""
         if draft and draft.get("char") in ("", self.key):
             self.look.update(draft.get("look") or {})
             words = draft.get("words") or ""
         elif mine:
-            self.look, words = dict(mine["look"]), mine.get("words") or ""
+            self.look, words = pc.loose(dict(mine["look"])), mine.get("words") or ""
         self.words_box.text = words
         state.set_control_attr(self.words_box, "maxlength", 400)
         self.picks = pc.loose({p: getattr(self, p + "_pick") for p in list(SCENE) + list(FACE) + list(BOARD) + list(VOICE)})
@@ -45,9 +45,9 @@ class Mood(MoodTemplate):
                                       swatches=part in ("skin", "hair_colour", "eyes"))
                 self.picks[part].add_event_handler("x-pick", self._picked)
         self.stage.add_event_handler("x-part", self._tapped)
-        n["face_box"].open = bool(self.look["face"])
-        n["board_box"].open = any(self.look[p] for p in BOARD)
-        n["voice_box"].open = bool(self.look["voice"])
+        pc.loose(n["face_box"]).open = bool(self.look["face"])
+        pc.loose(n["board_box"]).open = any(self.look[p] for p in BOARD)
+        pc.loose(n["voice_box"]).open = bool(self.look["voice"])
         for name in ("again_fix", "again_new"):
             n[name].addEventListener("change", self._again_changed)
         n["again_chapter"].addEventListener("input", self._again_typed)

@@ -40,7 +40,7 @@ class EventNew(EventNewTemplate):
     @handle("save_button", "click")
     def save_button_click(self, **event_args):
         ballot = []
-        for r in self.rows:
+        for r in [row.read() for row in pc.loose(self.ballot_panel.get_components())]:
             if not r["_on"]:
                 continue
             options = [{"look": x["look"]} for x in r["_looks"]] if r["_kind"] == "mood" else [{"label": x.strip()} for x in r["_names"].split("\n") if x.strip()]

@@ -33,7 +33,7 @@ class ModItem(ModItemTemplate):
             if r:
                 pc.window.PCX.play(r["sound"], None)
             return
-        for other in self.dom_nodes["actions"].querySelectorAll("button"):
+        for other in pc.loose(self.dom_nodes["actions"].querySelectorAll("button")):
             other.disabled = True
         r = state.call("mod_decide", self.item["type"], self.item["id"], a)
         if r:

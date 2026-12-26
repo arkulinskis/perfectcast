@@ -26,7 +26,7 @@ class Picker(PickerTemplate):
 
     def _draw(self):
         chosen = self._value if isinstance(self._value, list) else [self._value]
-        for b in self.dom_nodes["row"].querySelectorAll("button"):
+        for b in pc.loose(self.dom_nodes["row"].querySelectorAll("button")):
             on = b.getAttribute("data-v") in chosen
             b.classList.toggle("on", on)
             b.setAttribute("aria-pressed", "true" if on else "false")

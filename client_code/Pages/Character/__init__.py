@@ -79,7 +79,7 @@ class Character(CharacterTemplate):
         self.stage.look = mood["look"] or {"coat": "cloak", "weather": "stars", "light": "moon", "weapon": "none"}
         n["mood_h"].textContent = "How %s them" % state.plural(k, "fan pictures", "fans picture") if k else "Nobody has pictured them yet"
         n["mood_line"].textContent = mood["line"] if k else "An empty stage. The first cast decides how it looks."
-        n["shares"].innerHTML = "".join('<p><span>%s</span>%s</p>' % (p["name"], ", ".join("%s <b>%d%%</b>" % (pc.esc(r["label"]), r["pct"]) for r in p["rows"][:2])) for p in mood["parts"]) if k > 2 else (
+        n["shares"].innerHTML = "".join('<p><span>%s</span><em>%s</em></p>' % (p["name"], ", ".join("%s <b>%d%%</b>" % (pc.esc(r["label"]), r["pct"]) for r in p["rows"][:2])) for p in mood["parts"]) if k > 2 else (
             '<p class="muted">Too few casts to speak of a favourite.</p>' if k else "")
         v = d["voices"]["count"]
         pc.link(n["voices"], router.href("voices", self.key))
@@ -105,7 +105,7 @@ class Character(CharacterTemplate):
     def _history(self, what):
         """The votes over time, from their real dates. Too few votes: it says so and draws nothing."""
         n = self.dom_nodes
-        for b in n["what"].querySelectorAll("button"):
+        for b in pc.loose(n["what"].querySelectorAll("button")):
             on = b.getAttribute("data-w") == what
             b.classList.toggle("on", on)
             b.setAttribute("aria-pressed", "true" if on else "false")

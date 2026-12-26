@@ -25,7 +25,7 @@ class BallotChar(BallotCharTemplate):
             state.set_attr(el, "aria-pressed", "true" if on else "false")
         pc.show(n["moods"], mood)
         pc.show(n["names"], not mood)
-        n["looks"].innerHTML = "".join('<button type="button" data-i="%d" aria-label="Leave out: %s"><span class="pcx-q-pic">%s</span><span>%s</span><i class="ic ic-x" aria-hidden="true"></i></button>' % (
+        n["looks"].innerHTML = "".join('<button type="button" data-i="%d" aria-label="Leave out: %s"><span class="pcx-q-pic">%s</span><span>%s</span><span class="pcx-x"><i class="ic ic-x" aria-hidden="true"></i></span></button>' % (
             i, pc.esc(o["label"]), pc.window.PCX.look(pc.js(o["look"])), pc.esc(o["label"])) for i, o in enumerate(x["_looks"])) or '<p class="muted small">No moods yet. Add at least two.</p>'
         self.add_button.enabled = len(x["_looks"]) < x["_max"]
 
@@ -38,6 +38,11 @@ class BallotChar(BallotCharTemplate):
     def kind_click(self, event):
         self.item["_kind"] = event.currentTarget.getAttribute("data-kind")
         self._draw()
+
+    def read(self):
+        """The row as it stands (asked when saving: a tick made just before may not have raised its event yet)."""
+        self.item.update(_on=bool(self.on_box.checked), _names=self.names_box.text or "")
+        return self.item
 
     @handle("on_box", "change")
     def on_box_change(self, **event_args):

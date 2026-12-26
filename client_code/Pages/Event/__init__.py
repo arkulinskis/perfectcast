@@ -35,7 +35,7 @@ class Event(EventTemplate):
         pc.link(n["cover_link"], router.href("book", b["key"]))
         pc.link(n["book_link"], router.href("book", b["key"]))
         n["title"].textContent = e["title"]
-        n["by"].textContent = "%s asks: who should play %s?" % (e["creator"], b["title"]) if any(q["kind"] == "stars" for q in d["questions"]) else "%s asks: how do you picture %s?" % (e["creator"], b["title"])
+        n["by"].textContent = "%s invites you to cast %s." % (e["creator"], b["title"])
         n["unchecked"].textContent = "An example event with made-up votes for a made-up book." if e.get("demo") else "(the name they typed; we haven't checked it)"
         n["intro"].textContent = e["intro"]
         pc.show(n["intro"], bool(e["intro"]))
@@ -84,7 +84,7 @@ class Event(EventTemplate):
         pc.keep("event-" + self.key, self.choice)
         key = b.getAttribute("data-key")
         self._draw()
-        hit = self.dom_nodes["ballot"].querySelector('[data-key="%s"]' % key)
+        hit = pc.loose(self.dom_nodes["ballot"].querySelector('[data-key="%s"]' % key))
         if hit:
             hit.focus()
 

@@ -16,6 +16,11 @@ class ShopRow(ShopRowTemplate):
         for box, label in ((self.name_box, "Shop's name"), (self.country_box, "Country"), (self.url_box, "Address")):
             state.set_control_attr(box, "aria-label", label)
 
+    def read(self):
+        """What the boxes say right now (Save asks: a tick made just before may not have raised its event yet)."""
+        self.item.update(name=self.name_box.text or "", url=self.url_box.text or "", country=self.country_box.selected_value or "", paid=bool(self.paid_box.checked))
+        return {k: self.item[k] for k in ("name", "url", "country", "paid")}
+
     @handle("name_box", "change")
     def name_box_change(self, **event_args):
         self.item["name"] = self.name_box.text or ""
